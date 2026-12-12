@@ -1,0 +1,278 @@
+import {
+  pgTable,
+  serial,
+  integer,
+  text,
+  boolean,
+  timestamp,
+  jsonb,
+  uniqueIndex,
+  index,
+  pgEnum,
+  check,
+} from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+
+export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);
+export const orderStatus = pgEnum("order_status", [
+  "pending_review",
+  "confirmed",
+  "preparing",
+  "shipped",
+  "delivered",
+  "cancelled",
+]);
+export const paymentStatus = pgEnum("payment_status", ["unpaid", "pending", "paid", "failed", "refunded"]);
+export const adminRole = pgEnum("admin_role", ["owner", "staff"]);
+export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
+
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  imageUrl: text("image_url"),
+  sort: integer("sort").notNull().default(0),
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    nameAr: text("name_ar").notNull(),
+    nameEn: text("name_en").notNull(),
+    descriptionAr: text("description_ar").notNull().default(""),
+    descriptionEn: text("description_en").notNull().default(""),
+    materialsAr: text("materials_ar").notNull().default(""),
+    materialsEn: text("materials_en").notNull().default(""),
+    /** Price in whole Egyptian pounds */
+    price: integer("price").notNull(),
+    compareAtPrice: integer("compare_at_price"),
+    status: productStatus("status").notNull().default("draft"),
+    featured: boolean("featured").notNull().default(false),
+    /** Rows created by the test-data script. `npm run test-data:clear` removes them. */
+    isTest: boolean("is_test").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("products_category_idx").on(t.categoryId),
+    index("products_status_created_idx").on(t.status, t.createdAt),
+    check("products_price_positive", sql`${t.price} > 0`),
+  ],
+);
+
+export const productImages = pgTable(
+  "product_images",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    /** "model" = editorial shot on a model, "product" = clean product shot */
+    kind: text("kind").notNull().default("product"),
+    /** Optional: the colour this photo shows, so picking a colour switches the gallery */
+    colorKey: text("color_key"),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [index("product_images_product_idx").on(t.productId)],
+);
+
+export const variants = pgTable(
+  "variants",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    size: text("size").notNull(),
+    colorKey: text("color_key").notNull(),
+    colorNameAr: text("color_name_ar").notNull(),
+    colorNameEn: text("color_name_en").notNull(),
+    colorHex: text("color_hex").notNull().default("#000000"),
+    sku: text("sku"),
+    stock: integer("stock").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("variants_product_size_color_uq").on(t.productId, t.size, t.colorKey),
+    index("variants_product_idx").on(t.productId),
+    check("variants_stock_non_negative", sql`${t.stock} >= 0`),
+  ],
+);
+
+export const customers = pgTable("customers", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").unique(),
+  phone: text("phone").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: adminRole("role").notNull().default("staff"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const shippingZones = pgTable("shipping_zones", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  /** Shipping fee in EGP. NULL means not set yet: the governorate is hidden at checkout. */
+  fee: integer("fee"),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+});
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: serial("id").primaryKey(),
+    orderNumber: text("order_number").notNull().unique(),
+    /** Random token so only the buyer can open their confirmation page */
+    accessToken: text("access_token").notNull(),
+    customerId: integer("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    zoneId: integer("zone_id").references(() => shippingZones.id, { onDelete: "set null" }),
+    governorate: text("governorate").notNull(),
+    area: text("area").notNull(),
+    address: text("address").notNull(),
+    notes: text("notes"),
+    paymentMethod: text("payment_method").notNull(),
+    paymentStatus: paymentStatus("payment_status").notNull().default("unpaid"),
+    paymentReference: text("payment_reference"),
+    status: orderStatus("status").notNull().default("pending_review"),
+    subtotal: integer("subtotal").notNull(),
+    shippingFee: integer("shipping_fee").notNull(),
+    total: integer("total").notNull(),
+    courier: text("courier"),
+    trackingNumber: text("tracking_number"),
+    locale: text("locale").notNull().default("ar"),
+    isTest: boolean("is_test").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("orders_status_created_idx").on(t.status, t.createdAt),
+    index("orders_customer_idx").on(t.customerId),
+    index("orders_phone_idx").on(t.phone),
+  ],
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: integer("product_id").references(() => products.id, { onDelete: "set null" }),
+    variantId: integer("variant_id").references(() => variants.id, { onDelete: "set null" }),
+    nameAr: text("name_ar").notNull(),
+    nameEn: text("name_en").notNull(),
+    size: text("size").notNull(),
+    colorNameAr: text("color_name_ar").notNull(),
+    colorNameEn: text("color_name_en").notNull(),
+    unitPrice: integer("unit_price").notNull(),
+    quantity: integer("quantity").notNull(),
+    imageUrl: text("image_url"),
+  },
+  (t) => [index("order_items_order_idx").on(t.orderId), index("order_items_product_idx").on(t.productId)],
+);
+
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: orderStatus("status").notNull(),
+    note: text("note"),
+    actor: text("actor"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId)],
+);
+
+/** Ready for later: reviews tied to a delivered order. Not shown on the store yet. */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    customerId: integer("customer_id").references(() => customers.id, { onDelete: "set null" }),
+    rating: integer("rating").notNull(),
+    body: text("body"),
+    status: reviewStatus("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("reviews_product_idx").on(t.productId),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+  ],
+);
+
+export const newsletterSubscribers = pgTable("newsletter_subscribers", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Key/value store settings (payments, WhatsApp, social links, hero media ...) */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Editable content pages: about, FAQ, policies ... */
+export const contentPages = pgTable("content_pages", {
+  slug: text("slug").primaryKey(),
+  titleAr: text("title_ar").notNull(),
+  titleEn: text("title_en").notNull(),
+  bodyAr: text("body_ar").notNull(),
+  bodyEn: text("body_en").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const categoriesRelations = relations(categories, ({ many }) => ({ products: many(products) }));
+export const productsRelations = relations(products, ({ one, many }) => ({
+  category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
+  images: many(productImages),
+  variants: many(variants),
+}));
+export const productImagesRelations = relations(productImages, ({ one }) => ({
+  product: one(products, { fields: [productImages.productId], references: [products.id] }),
+}));
+export const variantsRelations = relations(variants, ({ one }) => ({
+  product: one(products, { fields: [variants.productId], references: [products.id] }),
+}));
+export const ordersRelations = relations(orders, ({ many, one }) => ({
+  items: many(orderItems),
+  events: many(orderEvents),
+  customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
+}));
+export const orderItemsRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
+}));
+export const orderEventsRelations = relations(orderEvents, ({ one }) => ({
+  order: one(orders, { fields: [orderEvents.orderId], references: [orders.id] }),
+}));

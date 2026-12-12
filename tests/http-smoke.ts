@@ -1,0 +1,187 @@
+/**
+ * End-to-end smoke test over HTTP against a running store (npm run build && npm start).
+ * Uses TEST data only and cleans up after itself.
+ *   BASE_URL=http://localhost:3000 QA_ADMIN_EMAIL=... QA_ADMIN_PASSWORD=... npx tsx tests/http-smoke.ts
+ */
+import "dotenv/config";
+import { eq, like } from "drizzle-orm";
+import { execFileSync } from "node:child_process";
+import sharp from "sharp";
+import { db, pool, schema } from "../scripts/db";
+
+const BASE = process.env.BASE_URL || "http://localhost:3000";
+const results: [boolean, string, string?][] = [];
+const ok = (cond: unknown, name: string, info?: string) => results.push([!!cond, name, cond ? undefined : info]);
+let ipN = 0;
+const ip = () => `10.0.${Math.floor(++ipN / 250)}.${ipN % 250}`;
+
+const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+/** Hidden inputs of the first form on the page that has a field called `marker`. */
+function formHidden(html: string, marker: string) {
+  const forms = html.split("<form").slice(1).map((f) => f.split("</form>")[0]);
+  const f = forms.find((x) => x.includes(`name="${marker}"`));
+  if (!f) throw new Error("form not found");
+  const out: [string, string][] = [];
+  for (const m of f.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?\/>/g)) out.push([decode(m[1]), decode(m[2] ?? "")]);
+  return out;
+}
+async function get(path: string, cookie = "") {
+  const r = await fetch(BASE + path, { headers: { cookie, "x-real-ip": ip() }, redirect: "manual" });
+  return { status: r.status, html: await r.text(), location: r.headers.get("location"), r };
+}
+async function submit(path: string, fields: Record<string, string | Blob>, opts: { cookie?: string; marker?: string; files?: [string, Blob, string][] } = {}) {
+  const page = await get(path, opts.cookie);
+  const fd = new FormData();
+  for (const [k, v] of formHidden(page.html, opts.marker ?? Object.keys(fields)[0])) if (!(k in fields)) fd.append(k, v);
+  for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  for (const [k, b, name] of opts.files ?? []) fd.append(k, b, name);
+  const r = await fetch(BASE + path, { method: "POST", body: fd, headers: { cookie: opts.cookie ?? "", "x-real-ip": ip() }, redirect: "manual" });
+  return { status: r.status, html: await r.text(), location: r.headers.get("location"), setCookie: r.headers.get("set-cookie") ?? "" };
+}
+const json = (path: string, body?: unknown) =>
+  fetch(BASE + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-real-ip": ip() }, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
+
+async function main() {
+  // 1. Empty store
+  let p = await get("/ar");
+  ok(p.html.includes('<html lang="ar" dir="rtl"'), "Arabic home is RTL");
+  ok(p.html.includes("أول دروب جاي في الطريق"), "empty catalog shows 'first drop' message, no fake products");
+  p = await get("/en");
+  ok(p.html.includes('<html lang="en" dir="ltr"'), "English home is LTR");
+  p = await get("/ar/shop");
+  ok(p.status === 200, "shop page loads with empty catalog");
+  for (const path of ["/ar/about", "/en/faq", "/ar/shipping-policy", "/ar/returns", "/en/privacy", "/ar/terms", "/ar/contact", "/ar/track", "/ar/account", "/ar/wishlist", "/ar/cart", "/sitemap.xml"]) {
+    const r = await get(path);
+    ok(r.status === 200, `page ${path} loads`, String(r.status));
+  }
+  ok((await get("/ar/no-such-page")).status === 404, "unknown page returns 404");
+  p = await get("/ar/checkout");
+  ok(!p.html.includes("القاهرة"), "checkout offers no governorate before its shipping fee is set");
+
+  // 2. Admin protection + login
+  ok((await get("/admin")).location?.endsWith("/admin/login"), "admin redirects to login when signed out");
+  ok((await get("/admin/products/new")).location?.endsWith("/admin/login"), "admin product editor is protected");
+  let res = await submit("/admin/login", { email: process.env.QA_ADMIN_EMAIL!, password: "wrong-password" });
+  ok(!res.setCookie.includes("volk_admin=") && res.html.includes("غلط"), "wrong admin password is refused");
+  res = await submit("/admin/login", { email: process.env.QA_ADMIN_EMAIL!, password: process.env.QA_ADMIN_PASSWORD! });
+  const adminCookie = (res.setCookie.match(/volk_admin=[^;]+/) ?? [""])[0];
+  ok(adminCookie && res.location === "/admin", "admin can sign in", `${res.status} ${res.location}`);
+  ok((await get("/admin", adminCookie)).html.includes("قبل الإطلاق"), "dashboard shows the launch checklist");
+
+  // 3. Create a TEST product through the real admin form (with an uploaded photo)
+  const photo = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#444" } }).jpeg().toBuffer();
+  const variants = [
+    { size: "S", colorKey: "black", colorNameAr: "أسود", colorNameEn: "Black", colorHex: "#111111", sku: "", stock: 3 },
+    { size: "M", colorKey: "black", colorNameAr: "أسود", colorNameEn: "Black", colorHex: "#111111", sku: "", stock: 0 },
+  ];
+  const cats = await db.select().from(schema.categories);
+  res = await submit(
+    "/admin/products/new",
+    { nameAr: "QA تيشيرت اختبار", nameEn: "QA Test Tee", slug: "qa-test-tee", categoryId: String(cats[0].id), price: "500", compareAtPrice: "", descriptionAr: "اختبار", descriptionEn: "test", materialsAr: "", materialsEn: "", status: "active", variants: JSON.stringify(variants), imageMeta: "[]", newKind: "product", newColor: "black" },
+    { cookie: adminCookie, files: [["newImages", new Blob([new Uint8Array(photo)], { type: "image/jpeg" }), "qa.jpg"]] },
+  );
+  ok(res.location?.startsWith("/admin/products/"), "admin form creates a product", `${res.status} ${res.location} ${res.html.slice(0, 300)}`);
+  const prod = await db.query.products.findFirst({ where: eq(schema.products.slug, "qa-test-tee"), with: { images: true, variants: true } });
+  ok(prod && prod.images.length === 1 && prod.variants.length === 2, "product saved with its photo and 2 variants");
+  if (!prod) throw new Error("cannot continue without product");
+  await db.update(schema.products).set({ isTest: true }).where(eq(schema.products.id, prod.id));
+  ok((await fetch(BASE + prod.images[0].url)).headers.get("content-type") === "image/webp", "uploaded photo is converted to WebP and served");
+  ok((await get("/uploads/products/..%2F..%2F.env")).status === 404, "uploads route refuses path tricks");
+
+  // 4. Storefront sees it
+  p = await get("/ar/product/qa-test-tee");
+  ok(p.status === 200 && p.html.includes("QA تيشيرت اختبار"), "product page shows the new product");
+  ok(p.html.includes('"availability":"https://schema.org/InStock"'), "product page has Product structured data");
+  ok(!p.html.includes("wa.me"), "no WhatsApp order button while the brand number is not set");
+  const search = await json("/api/search?q=QA&locale=ar");
+  ok(search.body?.items?.some((i: { slug: string }) => i.slug === "qa-test-tee"), "instant search finds the product");
+  p = await get("/ar/shop?size=M&stock=1");
+  ok(!p.html.includes("QA تيشيرت اختبار"), "filter 'size M, in stock' hides it (M is sold out)");
+  p = await get("/ar/shop?size=S&stock=1");
+  ok(p.html.includes("QA تيشيرت اختبار"), "filter 'size S, in stock' shows it");
+  ok((await json(`/api/products?ids=${prod.id}`)).body?.items?.length === 1, "wishlist API returns saved product");
+
+  // 5. Shipping fee via admin settings, payments not connected
+  const cairo = (await db.query.shippingZones.findFirst({ where: eq(schema.shippingZones.code, "CAI") })) ?? (await db.query.shippingZones.findFirst());
+  const zones = await db.select().from(schema.shippingZones);
+  const shipFields: Record<string, string> = { freeShippingOver: "" };
+  for (const z of zones) {
+    shipFields[`fee_${z.id}`] = z.id === cairo!.id ? "60" : "";
+    shipFields[`active_${z.id}`] = "on";
+  }
+  res = await submit("/admin/settings", shipFields, { cookie: adminCookie, marker: "freeShippingOver" });
+  const cairoAfter = await db.query.shippingZones.findFirst({ where: eq(schema.shippingZones.id, cairo!.id) });
+  ok(cairoAfter?.fee === 60, "admin sets a governorate shipping fee", `${res.status}`);
+  res = await submit("/admin/settings", { cod: "on", card: "on" }, { cookie: adminCookie, marker: "wallet" });
+  ok(res.html.includes("مش متوصل") || res.html.includes("مينفعش"), "cards cannot be switched on without Paymob keys");
+  p = await get("/ar/checkout");
+  ok(p.html.includes('\\"methods\\":[\\"cod\\"]'), "checkout offers only cash on delivery");
+  ok(p.html.includes("القاهرة"), "checkout offers the governorate once it has a fee");
+
+  const q = await json("/api/cart/quote", { items: [{ variantId: prod.variants.find((v) => v.size === "S")!.id, quantity: 2 }], zoneId: cairo!.id });
+  ok(q.body?.subtotal === 1000 && q.body?.shippingFee === 60 && q.body?.total === 1060, "cart totals come from the server (2 × 500 + 60)");
+
+  // 6. Orders: validation, unavailable payment, oversell protection
+  const S = prod.variants.find((v) => v.size === "S")!.id;
+  const M = prod.variants.find((v) => v.size === "M")!.id;
+  const base = { fullName: "QA Tester", phone: "01012345678", email: "", zoneId: cairo!.id, area: "Nasr City", address: "QA street 1, floor 2", notes: "", locale: "ar" };
+  let o = await json("/api/orders", { ...base, phone: "123", paymentMethod: "cod", items: [{ variantId: S, quantity: 1 }] });
+  ok(o.status === 400 && o.body?.error?.fields?.phone === "phone", "invalid phone is rejected with a field error");
+  o = await json("/api/orders", { ...base, paymentMethod: "card", items: [{ variantId: S, quantity: 1 }] });
+  ok(o.body?.error?.code === "payment_method_unavailable", "card order refused while cards are not connected");
+  o = await json("/api/orders", { ...base, paymentMethod: "cod", items: [{ variantId: M, quantity: 1 }] });
+  ok(o.status === 409 && o.body?.error?.code === "stock", "sold-out size cannot be ordered");
+  const burst = await Promise.all([1, 2, 3, 4, 5].map(() => json("/api/orders", { ...base, paymentMethod: "cod", items: [{ variantId: S, quantity: 1 }] })));
+  const placed = burst.filter((b) => b.status === 201);
+  ok(placed.length === 3 && burst.filter((b) => b.status === 409).length === 2, "5 buyers at once for 3 pieces: exactly 3 orders, no overselling", burst.map((b) => b.status).join(","));
+  const stockNow = await db.query.variants.findFirst({ where: eq(schema.variants.id, S) });
+  ok(stockNow?.stock === 0, "stock went down to 0");
+  const first = placed[0].body as { orderNumber: string; token: string };
+  ok(/^VLK-\d{6}-[A-Z0-9]{5}$/.test(first.orderNumber), "order number looks like VLK-YYMMDD-XXXXX", first.orderNumber);
+  ok((await get(`/ar/order/${first.orderNumber}?t=${first.token}`)).html.includes(first.orderNumber), "confirmation page opens with its private link");
+  ok((await get(`/ar/order/${first.orderNumber}?t=wrong`)).status === 404, "confirmation page refuses a wrong link");
+  ok((await get(`/ar/track?n=${first.orderNumber}&p=01012345678`)).html.includes("قيد المراجعة"), "order tracking by number + phone shows status");
+  ok((await get(`/ar/track?n=${first.orderNumber}&p=01099999999`)).html.includes("مالقيناش"), "tracking with the wrong phone shows nothing");
+
+  // 7. Admin cancels an order: stock comes back
+  const orderRow = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, first.orderNumber) });
+  ok((await get("/admin/orders", adminCookie)).html.includes(first.orderNumber), "order appears in admin orders list");
+  res = await submit(`/admin/orders/${orderRow!.id}`, { id: String(orderRow!.id), status: "cancelled", courier: "", trackingNumber: "", paymentStatus: "unpaid", note: "QA" }, { cookie: adminCookie });
+  const afterCancel = await db.query.variants.findFirst({ where: eq(schema.variants.id, S) });
+  ok(afterCancel?.stock === 1, "cancelling an order puts the piece back in stock", String(afterCancel?.stock));
+  const second = placed[1].body as { orderNumber: string };
+  const o2 = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, second.orderNumber) });
+  await submit(`/admin/orders/${o2!.id}`, { id: String(o2!.id), status: "shipped", courier: "Bosta", trackingNumber: "QA123456", paymentStatus: "unpaid", note: "" }, { cookie: adminCookie });
+  const o2After = await db.query.orders.findFirst({ where: eq(schema.orders.id, o2!.id) });
+  ok(o2After?.status === "shipped" && o2After.trackingNumber === "QA123456", "admin marks an order shipped with a tracking number");
+
+  // 8. Payments webhook refuses unsigned calls
+  const wh = await fetch(`${BASE}/api/payments/paymob/webhook?hmac=abc`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "TRANSACTION", obj: { success: true, order: { merchant_order_id: second.orderNumber } } }) });
+  ok(wh.status === 401, "payment webhook with a bad signature is refused");
+  const stillUnpaid = await db.query.orders.findFirst({ where: eq(schema.orders.id, o2!.id) });
+  ok(stillUnpaid?.paymentStatus === "unpaid", "a fake payment callback does not mark the order paid");
+
+  // 9. Customer account
+  res = await submit("/ar/account", { name: "QA Customer", phone: "01198765432", email: "", password: "qa-password-123", locale: "ar" }, { marker: "name" });
+  const custCookie = (res.setCookie.match(/volk_customer=[^;]+/) ?? [""])[0];
+  ok(custCookie, "customer can create an account", `${res.status}`);
+  ok((await get("/ar/account", custCookie)).html.includes("أهلاً، QA"), "signed-in customer sees their account");
+
+  // 10. Staff-only pages
+  ok((await get("/admin/settings")).location?.endsWith("/admin/login"), "settings page is protected");
+}
+
+main()
+  .catch((e) => ok(false, "test run crashed", e instanceof Error ? e.stack : String(e)))
+  .finally(async () => {
+    // clean up: QA customer, QA product and its orders/images, shipping fee
+    await db.delete(schema.customers).where(eq(schema.customers.phone, "01198765432")).catch(() => {});
+    await db.update(schema.shippingZones).set({ fee: null }).catch(() => {});
+    await db.update(schema.products).set({ isTest: true }).where(like(schema.products.slug, "qa-test-%")).catch(() => {});
+    execFileSync("npx", ["tsx", "scripts/test-data.ts", "clear"], { stdio: "inherit" });
+    const passed = results.filter((r) => r[0]).length;
+    for (const [pass, name, info] of results) console.log(`${pass ? "PASS" : "FAIL"}  ${name}${info && !pass ? `  -> ${info}` : ""}`);
+    console.log(`\n${passed}/${results.length} passed`);
+    await pool.end();
+    if (passed !== results.length) process.exitCode = 1;
+  });

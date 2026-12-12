@@ -1,0 +1,63 @@
+"use server";
+import { eq, or } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db, schema } from "@/lib/db";
+import { isLocale } from "@/lib/i18n";
+import { normalizeEgPhone } from "@/lib/phone";
+import { rateLimit } from "@/lib/rate-limit";
+import { CUSTOMER_COOKIE, clearSessionCookie, setSessionCookie, signSession } from "@/lib/session";
+import { CUSTOMER_SESSION_SEC, hashPassword, verifyCustomerLogin } from "@/server/auth";
+
+export type AuthState = { error?: "invalid" | "exists" | "rate" | "fields"; fields?: string[] } | undefined;
+
+const loc = (v: FormDataEntryValue | null) => (typeof v === "string" && isLocale(v) ? v : "ar");
+
+async function startSession(id: number) {
+  await setSessionCookie(CUSTOMER_COOKIE, await signSession({ sub: String(id), kind: "customer" }, CUSTOMER_SESSION_SEC), CUSTOMER_SESSION_SEC);
+}
+
+export async function loginCustomer(_: AuthState, fd: FormData): Promise<AuthState> {
+  if (!(await rateLimit("cust-login", 10, 10 * 60_000))) return { error: "rate" };
+  const identifier = String(fd.get("identifier") ?? "").slice(0, 120);
+  const password = String(fd.get("password") ?? "").slice(0, 200);
+  if (!identifier || !password) return { error: "fields" };
+  const user = await verifyCustomerLogin(identifier, password, normalizeEgPhone(identifier));
+  if (!user) return { error: "invalid" };
+  await startSession(user.id);
+  redirect(`/${loc(fd.get("locale"))}/account`);
+}
+
+const registerSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  phone: z.string().trim().min(10).max(20),
+  email: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(120)]),
+  password: z.string().min(8).max(200),
+});
+
+export async function registerCustomer(_: AuthState, fd: FormData): Promise<AuthState> {
+  if (!(await rateLimit("cust-register", 5, 10 * 60_000))) return { error: "rate" };
+  const parsed = registerSchema.safeParse(Object.fromEntries(fd));
+  const phone = parsed.success ? normalizeEgPhone(parsed.data.phone) : null;
+  if (!parsed.success || !phone) {
+    const fields = parsed.success ? ["phone"] : [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+    if (parsed.success === false && !normalizeEgPhone(String(fd.get("phone") ?? ""))) fields.push("phone");
+    return { error: "fields", fields };
+  }
+  const email = parsed.data.email || null;
+  const clash = await db.query.customers.findFirst({
+    where: email ? or(eq(schema.customers.phone, phone), eq(schema.customers.email, email)) : eq(schema.customers.phone, phone),
+  });
+  if (clash) return { error: "exists" };
+  const [c] = await db
+    .insert(schema.customers)
+    .values({ name: parsed.data.name, phone, email, passwordHash: await hashPassword(parsed.data.password) })
+    .returning({ id: schema.customers.id });
+  await startSession(c.id);
+  redirect(`/${loc(fd.get("locale"))}/account`);
+}
+
+export async function logoutCustomer(fd: FormData) {
+  await clearSessionCookie(CUSTOMER_COOKIE);
+  redirect(`/${loc(fd.get("locale"))}/account`);
+}

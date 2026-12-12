@@ -1,0 +1,343 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+
+@theme {
+  --color-ink: #0b0b0b;
+  --color-ink-2: #1a1a1a;
+  --color-paper: #f7f7f5;
+  --color-bone: #ecebe7;
+  --color-line: #d9d8d3;
+  --color-mute: #6b6b66;
+  --color-signal: #c8ff3d; /* used once or twice for focus/success, never as a brand colour */
+  --color-danger: #b3261e;
+  --font-display: "Archivo Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Archivo Variable", system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  html[lang="en"] body {
+    font-family: "Archivo Variable", system-ui, sans-serif;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-paper);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  /* numbers inside Arabic text stay readable */
+  .num {
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 72%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+  html[lang="ar"] .display {
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  .latin-display {
+    font-family: "Archivo Variable", sans-serif;
+    font-stretch: 72%;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.9;
+  }
+  .eyebrow {
+    font-family: "Archivo Variable", "IBM Plex Sans Arabic", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  html[lang="ar"] .eyebrow {
+    letter-spacing: 0.02em;
+    font-size: 0.82rem;
+  }
+  .container-x {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1.5px solid currentColor;
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      transform 0.15s ease;
+    user-select: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-solid {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .btn-solid:hover:not(:disabled) {
+    background: var(--color-ink-2);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-light {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+  }
+  .btn-light:hover {
+    background: transparent;
+    color: var(--color-paper);
+  }
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    background: #fff;
+    border: 1.5px solid var(--color-line);
+    transition: border-color 0.2s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  .label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-block-end: 0.4rem;
+  }
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.35s var(--ease-out-expo);
+  }
+  [dir="rtl"] .link-draw {
+    background-position: 100% 100%;
+  }
+  .link-draw:hover {
+    background-size: 100% 1.5px;
+  }
+  .chip {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--color-line);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .chip:disabled {
+    color: var(--color-mute);
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--color-bone) 6px 7px);
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+}
+
+/* ---------- motion (kept small and skipped when the user prefers less motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.9s var(--ease-out-expo),
+      transform 0.9s var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-enter > * {
+    animation: rise 1.1s var(--ease-out-expo) both;
+  }
+  .hero-enter > *:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .hero-enter > *:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .hero-enter > *:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+  .wordmark-sweep {
+    animation: sweep 1.6s var(--ease-out-expo) both;
+  }
+  .page-fade {
+    animation: fade 0.5s ease both;
+  }
+  .bump {
+    animation: bump 0.5s var(--ease-out-expo);
+  }
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+  [dir="rtl"] .marquee-track {
+    animation-direction: reverse;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bump {
+  30% {
+    transform: scale(1.25);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--from, 100%));
+  }
+}
+.drawer {
+  --from: 100%;
+  animation: drawer-in 0.45s var(--ease-out-expo);
+}
+[dir="rtl"] .drawer {
+  --from: -100%;
+}
+.drawer-start {
+  --from: -100%;
+  animation: drawer-in 0.45s var(--ease-out-expo);
+}
+[dir="rtl"] .drawer-start {
+  --from: 100%;
+}
+.backdrop {
+  animation: fade 0.3s ease both;
+}
+
+/* product image zoom on hover (desktop pointers only) */
+@media (hover: hover) {
+  .card-media img {
+    transition:
+      transform 0.9s var(--ease-out-expo),
+      opacity 0.5s ease;
+  }
+  .card:hover .card-media img.primary {
+    transform: scale(1.03);
+  }
+  .card:hover .card-media img.secondary {
+    opacity: 1;
+  }
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* simple prose for content pages */
+.prose-volk h3 {
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-block: 2rem 0.5rem;
+}
+.prose-volk p {
+  margin-block: 0 1rem;
+  line-height: 1.85;
+  color: #2a2a28;
+}
+.prose-volk ul {
+  margin-block: 0 1rem;
+  padding-inline-start: 1.2rem;
+  list-style: square;
+}
+.prose-volk li {
+  margin-block: 0.4rem;
+  line-height: 1.8;
+}
