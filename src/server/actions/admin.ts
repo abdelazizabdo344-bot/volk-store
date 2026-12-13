@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { ADMIN_COOKIE, clearSessionCookie, setSessionCookie, signSession } from "@/lib/session";
+import { cleanSizeChart, MEASURES, type SizeChart } from "@/lib/size-chart";
 import { slugify } from "@/lib/slug";
 import { ADMIN_SESSION_SEC, requireAdmin, verifyAdminLogin } from "@/server/auth";
 import { OrderError, updateOrderStatus, ORDER_STATUSES } from "@/server/orders";
@@ -59,6 +60,12 @@ const productSchema = z.object({
   compareAtPrice: z.union([z.literal(""), z.coerce.number().int().positive()]).optional(),
   status: z.enum(["draft", "active", "archived"]),
   featured: z.string().optional(),
+  modelHeight: z.union([z.literal(""), z.coerce.number().int("طول الموديل لازم يكون رقم صحيح بالسنتي").min(120, "طول الموديل بالسنتي، مثلاً 180").max(230, "طول الموديل بالسنتي، مثلاً 180")]).optional(),
+  modelSize: z.string().trim().max(10).optional().default(""),
+});
+const sizeChartSchema = z.object({
+  measures: z.array(z.enum(MEASURES)).max(MEASURES.length),
+  rows: z.array(z.object({ size: z.string().trim().min(1).max(10), values: z.array(z.number().min(0).max(500).nullable()).max(MEASURES.length) })).max(30),
 });
 
 export async function saveProduct(_: FormState, fd: FormData): Promise<FormState> {
@@ -74,6 +81,15 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
   } catch {
     return { error: "بيانات المقاسات أو الألوان مش مظبوطة" };
   }
+  let sizeChart: SizeChart | null;
+  try {
+    const raw = String(fd.get("sizeChart") ?? "");
+    sizeChart = raw ? cleanSizeChart(sizeChartSchema.parse(JSON.parse(raw)), [...new Set(variantRows.map((v) => v.size))]) : null;
+  } catch {
+    return { error: "أرقام جدول المقاسات مش مظبوطة" };
+  }
+  const modelHeight = d.modelHeight === "" || d.modelHeight === undefined ? null : d.modelHeight;
+  const modelSize = d.modelSize || null;
   const seen = new Set<string>();
   for (const v of variantRows) {
     const k = `${v.size}|${v.colorKey}`;
@@ -114,6 +130,9 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
     materialsEn: d.materialsEn,
     price: d.price,
     compareAtPrice: compareAt,
+    sizeChart,
+    modelHeight,
+    modelSize,
     status: d.status,
     featured: d.featured === "on",
     updatedAt: new Date(),

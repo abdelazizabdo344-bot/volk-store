@@ -50,3 +50,15 @@ export const IconFacebook = ({ className = "size-5" }: P) => (
 export const IconTikTok = ({ className = "size-5" }: P) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.1 1.5 3.6 3.6 3.8v2.8a7 7 0 0 1-3.6-1.1v6.3a5.7 5.7 0 1 1-5.7-5.7l.6.1v2.9a2.8 2.8 0 1 0 2.2 2.7V3h2.9Z" /></svg>
 );
+export const IconCash = ({ className = "size-6" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><rect x="2.5" y="6" width="19" height="12" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></svg>
+);
+export const IconTruck = ({ className = "size-6" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.2v3.3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
+);
+export const IconExchange = ({ className = "size-6" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5" /></svg>
+);
+export const IconRuler = ({ className = "size-5" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="m3.5 15.5 12-12 5 5-12 12z" /><path d="m7 12 2 2M9.5 9.5l1.5 1.5M12 7l2 2" /></svg>
+);

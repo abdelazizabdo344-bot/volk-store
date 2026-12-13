@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useMemo, useState } from "react";
 import { deleteProduct, saveProduct, type FormState } from "@/server/actions/admin";
+import { MEASURE_LABELS, MEASURES, type Measure, type SizeChart } from "@/lib/size-chart";
 import { ATextarea, AField, FormMessage, SaveButton } from "./FormBits";
 
 type Color = { key: string; nameAr: string; nameEn: string; hex: string };
@@ -11,6 +12,7 @@ export type ProductFormData = {
   nameAr: string; nameEn: string; slug: string; categoryId: number | null;
   descriptionAr: string; descriptionEn: string; materialsAr: string; materialsEn: string;
   price: number | null; compareAtPrice: number | null; status: "draft" | "active" | "archived"; featured: boolean; isTest?: boolean;
+  sizeChart?: SizeChart | null; modelHeight?: number | null; modelSize?: string | null;
   variants: Variant[]; images: Img[];
 };
 
@@ -34,12 +36,24 @@ export function ProductForm({ product, categories, saved }: { product: ProductFo
   const [images, setImages] = useState(product.images.map((i) => ({ ...i, remove: false })));
   const [newColor, setNewColor] = useState<Color>({ key: "", nameAr: "", nameEn: "", hex: "#000000" });
   const [customSize, setCustomSize] = useState("");
+  const [measures, setMeasures] = useState<Measure[]>(() => product.sizeChart?.measures ?? []);
+  const [cm, setCm] = useState<Record<string, string>>(() => {
+    const out: Record<string, string> = {};
+    for (const r of product.sizeChart?.rows ?? []) product.sizeChart!.measures.forEach((m, i) => { const v = r.values[i]; if (typeof v === "number") out[`${r.size}|${m}`] = String(v); });
+    return out;
+  });
+  const [modelSize, setModelSize] = useState(product.modelSize ?? "");
 
   const variantsJson = JSON.stringify(
     colors.flatMap((c) =>
       sizes.map((s) => ({ size: s, colorKey: c.key, colorNameAr: c.nameAr, colorNameEn: c.nameEn, colorHex: c.hex, sku: skus[`${s}|${c.key}`] ?? "", stock: Math.max(0, Math.floor(stock[`${s}|${c.key}`] ?? 0)) })),
     ),
   );
+  const toNum = (v: string | undefined) => { const n = Number(String(v ?? "").replace(",", ".").trim()); return v && v.trim() && Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : null; };
+  const sizeChartJson = measures.length
+    ? JSON.stringify({ measures, rows: sizes.map((s) => ({ size: s, values: measures.map((m) => toNum(cm[`${s}|${m}`])) })) })
+    : "";
+  const toggleMeasure = (m: Measure) => setMeasures((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : MEASURES.filter((x) => cur.includes(x) || x === m)));
   const imageMetaJson = JSON.stringify(images.map((i, idx) => ({ id: i.id, kind: i.kind === "model" ? "model" : "product", colorKey: i.colorKey || null, sort: idx, remove: i.remove })));
 
   const addColor = () => {
@@ -64,6 +78,7 @@ export function ProductForm({ product, categories, saved }: { product: ProductFo
         {product.id ? <input type="hidden" name="id" value={product.id} /> : null}
         <input type="hidden" name="variants" value={variantsJson} />
         <input type="hidden" name="imageMeta" value={imageMetaJson} />
+        <input type="hidden" name="sizeChart" value={sizeChartJson} />
 
         <section className="grid sm:grid-cols-2 gap-5">
           <AField label="الاسم بالعربي" name="nameAr" defaultValue={product.nameAr} required />
@@ -144,6 +159,55 @@ export function ProductForm({ product, categories, saved }: { product: ProductFo
         ) : (
           <p className="text-sm text-mute">ضيف لون ومقاس علشان يظهر جدول المخزون.</p>
         )}
+
+        <section>
+          <h2 className="font-bold text-lg">دليل المقاسات</h2>
+          <p className="text-sm text-mute">قيس القطعة نفسها وهي مفرودة واكتب الأرقام بالسنتي. اللي هتكتبه هنا هو اللي هيظهر للعميل في &quot;دليل المقاسات&quot; جنب اختيار المقاس. لو سبته فاضي الدليل مش هيظهر.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {MEASURES.map((m) => (
+              <button type="button" key={m} onClick={() => toggleMeasure(m)} aria-pressed={measures.includes(m)} className="chip">{MEASURE_LABELS[m].ar}</button>
+            ))}
+          </div>
+          {measures.length && sizes.length ? (
+            <div className="mt-3 overflow-x-auto">
+              <table className="text-sm border-collapse">
+                <thead>
+                  <tr><th className="p-2 text-start font-semibold">المقاس</th>{measures.map((m) => <th key={m} className="p-2 font-semibold whitespace-nowrap">{MEASURE_LABELS[m].ar} (سم)</th>)}</tr>
+                </thead>
+                <tbody>
+                  {sizes.map((s) => (
+                    <tr key={s} className="border-t border-line">
+                      <td className="p-2 font-semibold num">{s}</td>
+                      {measures.map((m) => {
+                        const k = `${s}|${m}`;
+                        return (
+                          <td key={k} className="p-1">
+                            <input type="text" inputMode="decimal" aria-label={`${MEASURE_LABELS[m].ar} ${s}`} value={cm[k] ?? ""} onChange={(e) => setCm({ ...cm, [k]: e.target.value.replace(/[^0-9.,]/g, "").slice(0, 5) })} className="field h-10 w-20 text-center num" dir="ltr" placeholder="—" />
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : measures.length ? (
+            <p className="mt-3 text-sm text-mute">اختار المقاسات فوق علشان يظهر الجدول.</p>
+          ) : (
+            <p className="mt-3 text-sm text-mute">اختار المقاسات اللي هتقيسها (مثلاً عرض الصدر والطول وطول الكم).</p>
+          )}
+          <div className="mt-5 grid sm:grid-cols-2 gap-5 max-w-xl">
+            <AField label="طول الموديل في الصور (سم، اختياري)" name="modelHeight" type="number" min={120} max={230} step={1} defaultValue={product.modelHeight ?? ""} dir="ltr" />
+            <div>
+              <label className="label" htmlFor="modelSize">مقاس اللي لابسه الموديل</label>
+              <select id="modelSize" name="modelSize" value={modelSize} onChange={(e) => setModelSize(e.target.value)} className="field">
+                <option value="">مش محدد</option>
+                {[...new Set([...sizes, ...(modelSize ? [modelSize] : [])])].map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-mute">لو كتبت الاتنين هيظهر للعميل: &quot;الموديل طوله ١٨٢ سم ولابس مقاس L&quot;.</p>
+        </section>
 
         <section>
           <h2 className="font-bold text-lg">الصور</h2>

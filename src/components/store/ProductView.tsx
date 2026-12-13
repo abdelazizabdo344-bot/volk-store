@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { IconCheck, IconMinus, IconPlus, IconWhatsApp } from "@/components/Icons";
+import { IconCheck, IconClose, IconMinus, IconPlus, IconRuler, IconWhatsApp } from "@/components/Icons";
 import { Monogram } from "@/components/Logo";
 import { getDict } from "@/lib/dictionaries";
 import { formatEGP, type Locale } from "@/lib/i18n";
+import { MEASURE_LABELS, type SizeChart } from "@/lib/size-chart";
 import { useStore } from "./StoreProvider";
+import { TrustStrip } from "./TrustStrip";
 import { WishButton } from "./WishButton";
 
 type Variant = { id: number; size: string; colorKey: string; colorNameAr: string; colorNameEn: string; colorHex: string; stock: number };
@@ -21,11 +23,14 @@ type Product = {
   materials: string;
   price: number;
   compareAtPrice: number | null;
+  sizeChart: SizeChart | null;
+  modelHeight: number | null;
+  modelSize: string | null;
   images: Img[];
   variants: Variant[];
 };
 
-export function ProductView({ locale, product: p, whatsappNumber, url }: { locale: Locale; product: Product; whatsappNumber: string; url: string }) {
+export function ProductView({ locale, product: p, whatsappNumber, cod, url }: { locale: Locale; product: Product; whatsappNumber: string; cod: boolean; url: string }) {
   const t = getDict(locale);
   const router = useRouter();
   const { add, openDrawer, lines } = useStore();
@@ -48,6 +53,8 @@ export function ProductView({ locale, product: p, whatsappNumber, url }: { local
   const [added, setAdded] = useState(false);
   const [active, setActive] = useState(0);
   const sizeRef = useRef<HTMLFieldSetElement>(null);
+  const guideRef = useRef<HTMLDialogElement>(null);
+  const hasModel = Boolean(p.modelHeight || p.modelSize);
 
   const sizes = p.variants.filter((v) => v.colorKey === color);
   const variant = sizes.find((v) => v.size === size) ?? null;
@@ -224,6 +231,16 @@ export function ProductView({ locale, product: p, whatsappNumber, url }: { local
               </button>
             ))}
           </div>
+          {p.sizeChart || hasModel ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+              {p.sizeChart ? (
+                <button type="button" onClick={() => guideRef.current?.showModal()} className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4" aria-haspopup="dialog">
+                  <IconRuler className="size-4" /> {t.product.sizeGuide}
+                </button>
+              ) : null}
+              {hasModel ? <span className="text-mute num">{t.product.modelWears(p.modelHeight, p.modelSize)}</span> : null}
+            </div>
+          ) : null}
           <p className="mt-3 text-sm min-h-5" aria-live="polite">
             {variant ? (
               variant.stock <= 0 ? (
@@ -284,6 +301,8 @@ export function ProductView({ locale, product: p, whatsappNumber, url }: { local
           ) : null}
         </div>
 
+        <TrustStrip locale={locale} cod={cod} variant="compact" />
+
         <div className="mt-10 divide-y divide-line border-y border-line">
           {p.description ? (
             <Detail title={t.product.description} open>
@@ -304,6 +323,51 @@ export function ProductView({ locale, product: p, whatsappNumber, url }: { local
           </Detail>
         </div>
       </div>
+
+      {p.sizeChart ? (
+        <dialog
+          ref={guideRef}
+          aria-labelledby="size-guide-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
+          className="size-sheet bg-paper text-ink p-0 w-full max-w-none sm:max-w-lg m-0 mt-auto sm:m-auto max-h-[85svh] backdrop:bg-ink/60"
+        >
+          <div className="p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="size-guide-title" className="display text-3xl">{t.product.sizeGuideTitle}</h2>
+              <button type="button" onClick={() => guideRef.current?.close()} className="size-10 -me-2 -mt-1 grid place-items-center" aria-label={t.product.close}>
+                <IconClose />
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-mute">{t.product.sizeGuideUnit}</p>
+            <div className="mt-5 overflow-x-auto -mx-6 px-6 sm:mx-0 sm:px-0">
+              <table className="w-full text-sm border-collapse num">
+                <thead>
+                  <tr className="border-b border-ink">
+                    <th scope="col" className="py-2.5 pe-4 text-start font-semibold">{t.product.sizeCol}</th>
+                    {p.sizeChart.measures.map((m) => (
+                      <th key={m} scope="col" className="py-2.5 px-2 text-center font-semibold whitespace-nowrap">{MEASURE_LABELS[m][locale]}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.sizeChart.rows.map((r) => (
+                    <tr key={r.size} className={`border-b border-line ${r.size === size ? "bg-bone font-semibold" : ""}`} aria-current={r.size === size ? "true" : undefined}>
+                      <th scope="row" className="py-2.5 pe-4 text-start font-semibold">{r.size}</th>
+                      {r.values.map((v, i) => (
+                        <td key={i} className="py-2.5 px-2 text-center">{typeof v === "number" ? v.toLocaleString(locale === "ar" ? "ar-EG" : "en") : "—"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {hasModel ? <p className="mt-4 text-sm font-semibold num">{t.product.modelWears(p.modelHeight, p.modelSize)}</p> : null}
+            <p className="mt-3 text-sm text-mute leading-relaxed">{t.product.sizeGuideTip}</p>
+          </div>
+        </dialog>
+      ) : null}
     </div>
   );
 }

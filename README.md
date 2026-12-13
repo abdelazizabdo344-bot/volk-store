@@ -25,7 +25,7 @@ A second admin with fewer rights: `npm run admin:create -- --email x@example.com
 
 ## What the owner fills in before launch (admin → dashboard shows a checklist)
 
-1. Products with real photos, prices, sizes, colours and stock.
+1. Products with real photos, prices, sizes, colours and stock. Each product has a size guide: pick the measurements, type the garment's numbers in cm per size, and optionally the model's height and size. Without numbers the size guide link stays hidden.
 2. Shipping fee per governorate (a governorate with no fee is hidden at checkout) and the free-shipping threshold.
 3. The official WhatsApp number (Settings). Until then the "Order via WhatsApp" button is hidden.
 4. Hero image or video and editorial photos (Settings → Home).

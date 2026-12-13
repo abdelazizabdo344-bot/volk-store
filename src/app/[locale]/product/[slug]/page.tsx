@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { ProductView } from "@/components/store/ProductView";
 import { getDict } from "@/lib/dictionaries";
 import { tr, type Locale } from "@/lib/i18n";
+import { cleanSizeChart } from "@/lib/size-chart";
 import { getProductBySlug, getRelatedProducts } from "@/server/catalog";
 import { getSettings } from "@/server/settings";
 
@@ -61,6 +62,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       <ProductView
         locale={locale}
         whatsappNumber={settings.store.whatsappNumber}
+        cod={settings.payments.cod}
         url={url}
         product={{
           id: p.id,
@@ -71,6 +73,9 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
           materials: tr(p, "materials", locale),
           price: p.price,
           compareAtPrice: p.compareAtPrice,
+          sizeChart: cleanSizeChart(p.sizeChart, [...new Set(p.variants.map((v) => v.size))]),
+          modelHeight: p.modelHeight,
+          modelSize: p.modelSize,
           images: p.images.map((i) => ({ id: i.id, url: i.url, width: i.width, height: i.height, colorKey: i.colorKey })),
           variants: p.variants.map((v) => ({
             id: v.id,

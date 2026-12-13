@@ -46,6 +46,18 @@ async function add() {
         descriptionAr: "منتج تجريبي للاختبار فقط.", descriptionEn: "Test product, for trying the store only.",
         materialsAr: "قطن ١٠٠٪ (تجربة)", materialsEn: "100% cotton (test)",
         price: s.price, status: active ? "active" : "draft", isTest: true,
+        // Sample numbers so the size guide can be tried. Not VOLK's real measurements.
+        sizeChart: {
+          measures: ["chest", "length", "shoulder"],
+          rows: [
+            { size: "S", values: [52, 69, 46] },
+            { size: "M", values: [55, 71, 48] },
+            { size: "L", values: [58, 73, 50] },
+            { size: "XL", values: [61, 75, 52] },
+          ],
+        },
+        modelHeight: 180,
+        modelSize: "L",
         createdAt: new Date(Date.now() - n * 60_000),
       })
       .returning();

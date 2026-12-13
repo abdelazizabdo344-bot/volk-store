@@ -14,7 +14,7 @@ export default async function NewProduct() {
       <h1 className="display text-4xl mt-2 mb-8">منتج جديد</h1>
       <ProductForm
         categories={cats}
-        product={{ nameAr: "", nameEn: "", slug: "", categoryId: null, descriptionAr: "", descriptionEn: "", materialsAr: "", materialsEn: "", price: null, compareAtPrice: null, status: "draft", featured: false, variants: [], images: [] }}
+        product={{ nameAr: "", nameEn: "", slug: "", categoryId: null, descriptionAr: "", descriptionEn: "", materialsAr: "", materialsEn: "", sizeChart: null, modelHeight: null, modelSize: null, price: null, compareAtPrice: null, status: "draft", featured: false, variants: [], images: [] }}
       />
     </div>
   );

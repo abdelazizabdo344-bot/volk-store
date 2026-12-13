@@ -3,6 +3,7 @@ import { IconArrow } from "@/components/Icons";
 import { Logo, Monogram } from "@/components/Logo";
 import { ProductCard } from "@/components/store/ProductCard";
 import { Newsletter } from "@/components/store/Newsletter";
+import { TrustStrip } from "@/components/store/TrustStrip";
 import { getDict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { getBestSellers, getCategoryCovers, getNewArrivals, type ProductCardData } from "@/server/catalog";
@@ -62,6 +63,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </div>
       </section>
+
+      {/* ---------------- TRUST ---------------- */}
+      <TrustStrip locale={locale} cod={settings.payments.cod} />
 
       {/* ---------------- NEW ARRIVALS ---------------- */}
       <section className="container-x py-20 sm:py-28">

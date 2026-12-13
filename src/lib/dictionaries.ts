@@ -62,6 +62,14 @@ const en = {
     shipping: "Shipping & returns",
     shippingBody: "Delivery across Egypt. Shipping cost shows at checkout by governorate. Exchanges and returns follow our policy.",
     shippingLink: "Read the policy",
+    sizeGuide: "Size guide",
+    sizeGuideTitle: "Size guide",
+    sizeGuideUnit: "Garment measurements in centimetres.",
+    sizeGuideTip: "Tip: lay a piece that fits you well flat, measure it, and compare with the table.",
+    sizeCol: "Size",
+    modelWears: (h: number | null, s: string | null) =>
+      h && s ? `Model is ${h} cm and wears size ${s}` : h ? `Model is ${h} cm` : `Model wears size ${s}`,
+    close: "Close",
     related: "You may also like",
     maxReached: "That's all the stock we have for this size.",
     waMessage: (p: { name: string; color: string; size: string; qty: number; price: string; url: string }) =>
@@ -193,6 +201,15 @@ const en = {
     rights: "All rights reserved.",
     payments: "Cash on delivery across Egypt",
   },
+  trust: {
+    label: "Why order from VOLK",
+    cod: "Cash on delivery",
+    codBody: "Pay the courier in cash when your order arrives.",
+    delivery: "Delivery across Egypt",
+    deliveryBody: "We ship to every governorate. Shipping cost shows before you confirm.",
+    exchange: "Exchange & returns",
+    exchangeBody: "Under our Return & Exchange Policy.",
+  },
   common: { egp: "EGP", back: "Back", loading: "Loading…", error: "Something went wrong.", notFound: "Page not found", home: "Home" },
 };
 
@@ -260,6 +277,14 @@ const ar: Dict = {
     shipping: "الشحن والاستبدال",
     shippingBody: "بنوصل لكل محافظات مصر. تكلفة الشحن بتظهر وقت الطلب حسب المحافظة. الاستبدال والاسترجاع حسب السياسة.",
     shippingLink: "اقرأ السياسة",
+    sizeGuide: "دليل المقاسات",
+    sizeGuideTitle: "دليل المقاسات",
+    sizeGuideUnit: "مقاسات القطعة نفسها بالسنتيمتر.",
+    sizeGuideTip: "نصيحة: افرد قطعة عندك مظبوطة عليك، قيسها، وقارنها بالجدول.",
+    sizeCol: "المقاس",
+    modelWears: (h: number | null, s: string | null) =>
+      h && s ? `الموديل طوله ${h.toLocaleString("ar-EG")} سم ولابس مقاس ${s}` : h ? `الموديل طوله ${h.toLocaleString("ar-EG")} سم` : `الموديل لابس مقاس ${s}`,
+    close: "اقفل",
     related: "ممكن يعجبك كمان",
     maxReached: "دي كل الكمية المتاحة من المقاس ده.",
     waMessage: (p) =>
@@ -390,6 +415,15 @@ const ar: Dict = {
     track: "تتبع الطلب",
     rights: "كل الحقوق محفوظة.",
     payments: "الدفع عند الاستلام في كل مصر",
+  },
+  trust: {
+    label: "ليه تطلب من VOLK",
+    cod: "الدفع عند الاستلام",
+    codBody: "ادفع كاش للمندوب لما الطلب يوصلك.",
+    delivery: "توصيل لكل محافظات مصر",
+    deliveryBody: "بنشحن لكل المحافظات، وتكلفة الشحن بتظهر قبل ما تأكد الطلب.",
+    exchange: "استبدال واسترجاع",
+    exchangeBody: "حسب سياسة الاستبدال والاسترجاع.",
   },
   common: { egp: "ج.م", back: "رجوع", loading: "بيحمّل…", error: "حصلت مشكلة.", notFound: "الصفحة مش موجودة", home: "الرئيسية" },
 };

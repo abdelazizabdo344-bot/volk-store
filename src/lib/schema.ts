@@ -12,6 +12,7 @@ import {
   check,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
+import type { SizeChart } from "./size-chart";
 
 export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);
 export const orderStatus = pgEnum("order_status", [
@@ -52,6 +53,11 @@ export const products = pgTable(
     /** Price in whole Egyptian pounds */
     price: integer("price").notNull(),
     compareAtPrice: integer("compare_at_price"),
+    /** Garment measurements in cm per size, filled in Admin > Products. Null = no size guide. */
+    sizeChart: jsonb("size_chart").$type<SizeChart>(),
+    /** Optional "the model is 182 cm and wears L" line next to the size picker */
+    modelHeight: integer("model_height"),
+    modelSize: text("model_size"),
     status: productStatus("status").notNull().default("draft"),
     featured: boolean("featured").notNull().default(false),
     /** Rows created by the test-data script. `npm run test-data:clear` removes them. */
