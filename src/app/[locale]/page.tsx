@@ -28,7 +28,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <video className="size-full object-cover" src={h.heroVideo} poster={h.heroImage || undefined} autoPlay muted loop playsInline aria-hidden="true" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={h.heroImage} alt="" className="size-full object-cover object-[84%_50%] lg:object-center" fetchPriority="high" />
+              <img src={h.heroImage} alt="" className="size-full object-cover object-[95%_50%] lg:object-center" fetchPriority="high" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
             <div className="absolute inset-0 hidden lg:block bg-gradient-to-r from-ink/90 via-ink/40 via-40% to-transparent to-65%" />
