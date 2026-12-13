@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   shipping: { freeShippingOver: null, courier: "manual" },
   social: { instagram: "", facebook: "", tiktok: "" },
   home: {
-    heroImage: "",
+    heroImage: "/hero/volk-fabric-hero.webp",
     heroVideo: "",
     heroTitleAr: "البس اللي يشبهك",
     heroTitleEn: "Wear what is yours",

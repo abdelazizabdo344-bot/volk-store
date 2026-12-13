@@ -28,9 +28,10 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
               <video className="size-full object-cover" src={h.heroVideo} poster={h.heroImage || undefined} autoPlay muted loop playsInline aria-hidden="true" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={h.heroImage} alt="" className="size-full object-cover" fetchPriority="high" />
+              <img src={h.heroImage} alt="" className="size-full object-cover object-[84%_50%] lg:object-center" fetchPriority="high" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
+            <div className="absolute inset-0 hidden lg:block bg-gradient-to-r from-ink/90 via-ink/40 via-40% to-transparent to-65%" />
           </div>
         ) : (
           <div aria-hidden="true" className="absolute inset-0 grid place-items-center pointer-events-none">
@@ -38,9 +39,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         )}
         <div className="relative container-x flex-1 flex flex-col justify-end pb-12 sm:pb-16 pt-24">
-          <div className="hero-enter max-w-4xl">
+          <div className={hasMedia ? "hero-enter max-w-4xl lg:max-w-[min(44rem,52%)] lg:rtl:ms-auto" : "hero-enter max-w-4xl"}>
             <p className="eyebrow text-paper/60">{t.brandLine}</p>
-            <h1 className="display text-[clamp(3rem,11vw,9.5rem)] mt-4">{title}</h1>
+            <h1 className={hasMedia ? "display text-[clamp(3rem,11vw,9.5rem)] lg:text-[clamp(3.5rem,6.5vw,7rem)] mt-4" : "display text-[clamp(3rem,11vw,9.5rem)] mt-4"}>{title}</h1>
             <p className="mt-6 max-w-xl text-base sm:text-lg text-paper/75 leading-relaxed">{subtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={`/${locale}/shop`} className="btn btn-light min-w-44">

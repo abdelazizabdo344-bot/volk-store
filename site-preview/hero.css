@@ -1,0 +1,12 @@
+/* Homepage hero photo (fabric close-up with the VOLK badge on the right) */
+.vh-media{position:absolute;inset:0;pointer-events:none}
+.vh-media img{width:100%;height:100%;object-fit:cover;object-position:84% 50%;display:block}
+.vh-shade{position:absolute;inset:0;background:linear-gradient(to top,rgb(11 11 11/.96) 0%,rgb(11 11 11/.6) 38%,rgb(11 11 11/.12) 75%,rgb(11 11 11/0) 100%)}
+@media (min-width:64rem){
+  .vh-media img{object-position:center}
+  /* keep the text on the side away from the badge */
+  .vh-shade{background:linear-gradient(to right,rgb(11 11 11/.92) 0%,rgb(11 11 11/.6) 38%,rgb(11 11 11/0) 62%),linear-gradient(to top,rgb(11 11 11/.7) 0%,rgb(11 11 11/0) 35%)}
+  [dir=rtl] .vh .hero-enter{margin-inline-start:auto}
+  .vh .hero-enter{max-width:min(44rem,52%)}
+  .vh h1{font-size:clamp(3.5rem,6.5vw,7rem)}
+}
