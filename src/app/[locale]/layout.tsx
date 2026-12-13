@@ -5,6 +5,7 @@ import "../globals.css";
 import { CartDrawer } from "@/components/store/Cart";
 import { Footer } from "@/components/store/Footer";
 import { Header } from "@/components/store/Header";
+import { Intro } from "@/components/store/Intro";
 import { RevealObserver } from "@/components/store/Reveal";
 import { StoreProvider } from "@/components/store/StoreProvider";
 import { dirOf, isLocale } from "@/lib/i18n";
@@ -44,6 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         {/* Reveal motion only hides content once we know scripts run, so the page never stays blank. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <Intro />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[60] bg-ink text-paper px-4 py-2">
           {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
         </a>

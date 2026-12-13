@@ -341,3 +341,111 @@
   margin-block: 0.4rem;
   line-height: 1.8;
 }
+
+/* ---------- Opening logo intro (once per visit) ---------- */
+.vi {
+  display: none;
+}
+html.intro {
+  overflow: hidden;
+}
+html.intro .vi {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 75% 55% at 50% 40%, #1f1f1f 0%, #0b0b0b 60%, #050505 100%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* safety net: never stays on screen even if the script stops */
+  animation: vi-out 0.4s ease-in 4.5s forwards;
+}
+.vi-logo {
+  position: relative;
+  width: min(58vw, 300px);
+  aspect-ratio: 784 / 605;
+  direction: ltr;
+}
+.vi-mono,
+.vi-sheen {
+  position: absolute;
+  inset: 0;
+}
+.vi-p,
+.vi-clip {
+  position: absolute;
+}
+.vi-p {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  opacity: 0;
+}
+.vi-clip {
+  overflow: hidden;
+}
+.vi-clip > .vi-p {
+  inset: 0;
+}
+.vi-ml { left: 24.107%; top: 0; width: 26.276%; height: 63.967%; }
+.vi-mr { left: 51.148%; top: 0; width: 25.383%; height: 63.967%; }
+.vi-cv { left: 0; top: 62.645%; width: 30.23%; height: 37.355%; }
+.vi-co { left: 29.592%; top: 62.645%; width: 29.209%; height: 37.355%; }
+.vi-cl { left: 61.607%; top: 62.645%; width: 7.526%; height: 37.355%; }
+.vi-ck { left: 73.342%; top: 62.645%; width: 26.658%; height: 37.355%; }
+.vi-sheen {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+/* the sequence: the two halves of the monogram lock together, the letters rise, light runs across, then it lifts away */
+html.intro-play .vi-ml { animation: vi-in-l 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+html.intro-play .vi-mr { animation: vi-in-r 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+html.intro-play .vi-mono { animation: vi-flash 0.8s ease-out 0.7s both; }
+html.intro-play .vi-clip > .vi-p { animation: vi-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+html.intro-play .vi-cv > .vi-p { animation-delay: 0.62s; }
+html.intro-play .vi-co > .vi-p { animation-delay: 0.7s; }
+html.intro-play .vi-cl > .vi-p { animation-delay: 0.78s; }
+html.intro-play .vi-ck > .vi-p { animation-delay: 0.86s; }
+html.intro-play .vi-sheen { animation: vi-sheen 0.95s ease-in-out 1.3s both; }
+html.intro-play .vi-logo { animation: vi-lift 0.55s ease-in 2.2s forwards; }
+html.intro-play .vi { animation: vi-out 0.55s ease-in 2.2s forwards; }
+html.intro.intro-out .vi { animation: vi-out 0.3s ease-in forwards; }
+
+@keyframes vi-in-l {
+  from { opacity: 0; transform: translateX(-42%); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes vi-in-r {
+  from { opacity: 0; transform: translateX(42%); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes vi-flash {
+  0% { filter: brightness(1); }
+  22% { filter: brightness(1.75); }
+  100% { filter: brightness(1); }
+}
+@keyframes vi-rise {
+  from { opacity: 1; transform: translateY(105%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vi-sheen {
+  from { opacity: 1; background-position: 100% 0; }
+  to { opacity: 1; background-position: 0 0; }
+}
+@keyframes vi-lift {
+  to { transform: scale(1.05); filter: blur(3px); }
+}
+@keyframes vi-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.intro .vi { display: none; }
+}
