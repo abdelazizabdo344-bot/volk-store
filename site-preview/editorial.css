@@ -166,3 +166,58 @@ main .min-h-screen,main [class*="min-h-[60vh]"],main [class*="min-h-[70vh]"]{min
 /* product page: one solid primary; the secondary is a text link */
 .container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full{border-color:transparent;background:transparent;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full:hover{background:transparent;color:var(--accent);border-color:transparent}
+
+/* =========================================================
+   Black + off-white mix, slowly moving backgrounds
+   ========================================================= */
+/* metal VOLK: bright silver on dark (default now), darker silver on light */
+:root{--vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#8c8c8c;--vm4:#ececec;--vm5:#9a9a9a}
+
+/* light sections: home trust strip + categories, and every page that is not the home page */
+.vt,main>section.bg-bone,main:not(:has(>section.vh)){
+  --bg:#F1EEE8; --surface:#F7F5F0; --surface-2:#ECE8E0;
+  --ink:#0B0B0B; --muted:#5E5B55; --line:#DAD5CC;
+  --color-paper:#F1EEE8; --color-bone:#F7F5F0; --color-ink:#0B0B0B; --color-ink-2:#1A1A1A;
+  --color-line:#DAD5CC; --color-mute:#5E5B55; --color-white:#F7F5F0;
+  --vm1:#2a2a2a;--vm2:#8f8f8f;--vm3:#1c1c1c;--vm4:#6e6e6e;--vm5:#2e2e2e;
+  background:var(--bg)!important;color:var(--ink);color-scheme:light;
+}
+main:not(:has(>section.vh)) .field{background:var(--surface)}
+.vt .eyebrow,main>section.bg-bone .eyebrow{color:var(--muted)}
+/* links on light: darker gold so it stays readable (4.5:1) */
+.vt,main>section.bg-bone,main:not(:has(>section.vh)){--accent:#7A6330}
+
+/* tiles that sit on photos or are "coming soon" keep their dark look on light sections */
+.vc-soon,.vc-hd,.vc>a{--bg:#0B0B0B;--surface:#131313;--ink:#F5F3EF;--muted:#8A8A8A;--line:#262626;
+  --color-paper:#0B0B0B;--color-ink:#F5F3EF;--color-line:#262626;--color-mute:#8A8A8A;
+  --vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#8c8c8c;--vm4:#ececec;--vm5:#9a9a9a}
+.vc>a,.vc-hd{color:#F5F3EF}
+
+/* moving texture layer (concrete-like, drifts slowly) */
+.vt,main>section.bg-bone,main>section.container-x,main:not(:has(>section.vh)){position:relative;isolation:isolate}
+main{overflow-x:clip}
+.vt::before,main>section.bg-bone::before,main>section.container-x::before,main:not(:has(>section.vh))::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;top:-20%;bottom:-20%;
+  left:calc(50% - 60vw);width:120vw;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size:520px 520px;opacity:.16;will-change:transform}
+main>section.container-x::before{opacity:.1}
+main:not(:has(>section.vh))::before{position:fixed;top:-10%;bottom:-10%;opacity:.12}
+
+@media (prefers-reduced-motion:no-preference){
+  .vt::before,main>section.bg-bone::before,main>section.container-x::before,main:not(:has(>section.vh))::before{animation:drift 46s ease-in-out infinite alternate}
+  main>section.container-x::before{animation-duration:58s;animation-direction:alternate-reverse}
+  /* hero photo: slow Ken Burns */
+  .vh-media img{animation:kenburns 26s ease-in-out infinite alternate;transform-origin:70% 60%;will-change:transform}
+  /* category photos breathe slowly */
+  .vc img{animation:kenburns 22s ease-in-out infinite alternate;transform-origin:50% 40%}
+  .vc>*:nth-child(2) img{animation-delay:-9s}
+  /* the film grain itself drifts a little */
+  body::after{inset:-10%;animation:grain 8s steps(6) infinite}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:47.99rem){
+  .vh-media img{animation-duration:34s}
+}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7%,-6%,0)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate3d(-1.2%,-1%,0)}}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}}
