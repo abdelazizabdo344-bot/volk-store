@@ -58,7 +58,7 @@ export function Footer({ locale, categories, settings }: { locale: Locale; categ
           </FooterCol>
         </div>
         <div className="mt-16 overflow-hidden" aria-hidden="true">
-          <Logo flat className="w-full h-auto text-paper/[0.06]" />
+          <Logo className="volk-metal-faint w-full h-auto" />
         </div>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-between text-xs text-paper/50">
           <p>© {new Date().getFullYear()} <span className="vk-metal">VOLK</span>. {t.footer.rights}</p>

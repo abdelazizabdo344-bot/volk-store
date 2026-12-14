@@ -1,8 +1,9 @@
 /* Brushed-silver shine on every VOLK word and logo (like the 3D badge) */
 :root{--vm1:#2a2a2a;--vm2:#8f8f8f;--vm3:#1c1c1c;--vm4:#6e6e6e;--vm5:#2e2e2e}
-.on-dark,.bg-ink,footer{--vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#7a7a7a;--vm4:#ececec;--vm5:#9a9a9a}
+.on-dark,.bg-ink,footer{--vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#8c8c8c;--vm4:#ececec;--vm5:#9a9a9a}
 svg.volk-metal{filter:drop-shadow(0 1px 0 rgb(0 0 0/.35))}
 .on-dark svg.volk-metal,footer svg.volk-metal{filter:drop-shadow(0 1px 0 rgb(0 0 0/.7)) drop-shadow(0 0 6px rgb(255 255 255/.08))}
 .vk-metal{background:linear-gradient(180deg,var(--vm1) 0%,var(--vm2) 38%,var(--vm3) 52%,var(--vm4) 70%,var(--vm5) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800;letter-spacing:.02em}
-.on-dark .vk-metal,footer .vk-metal{filter:drop-shadow(0 1px 0 rgb(0 0 0/.75))}
 .vh-lock b .vk-metal{letter-spacing:inherit;font-weight:inherit}
+/* the big faint VOLK in the footer gets a soft metal look too */
+svg.volk-metal-faint{opacity:.12}
