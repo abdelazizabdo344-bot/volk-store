@@ -31,8 +31,10 @@ export type StoreSettings = {
     returnWindowDays: number | null;
     /** Most product credit a customer can hold on one product. Null = no cap. */
     creditCap: number | null;
-    /** Credit can never be turned into cash in this version */
-    creditCashable: false;
+    /** Customers may ask to cash out their credit (wallet or InstaPay, sent by hand by the owner) */
+    creditCashable: boolean;
+    /** Smallest cash-out in EGP. Null = no minimum. */
+    minWithdrawal: number | null;
   };
 };
 
@@ -52,5 +54,5 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   },
   newsletter: { enabled: false },
   referral: { enabled: false, friendDiscount: 0, referrerReward: 0, minSubtotal: null },
-  productReferral: { referralWindowDays: null, returnWindowDays: null, creditCap: null, creditCashable: false },
+  productReferral: { referralWindowDays: null, returnWindowDays: null, creditCap: null, creditCashable: false, minWithdrawal: null },
 };

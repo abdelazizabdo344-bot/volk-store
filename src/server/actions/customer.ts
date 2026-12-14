@@ -66,3 +66,20 @@ export async function logoutCustomer(fd: FormData) {
   await clearSessionCookie(CUSTOMER_COOKIE);
   redirect(`/${loc(fd.get("locale"))}/account`);
 }
+
+export type WithdrawState = { ok?: true; amount?: number; error?: string } | undefined;
+
+/** "Cash out my credit" on one product link, to a mobile wallet or InstaPay. */
+export async function requestCashOut(_: WithdrawState, fd: FormData): Promise<WithdrawState> {
+  if (!(await rateLimit("cash-out", 5, 10 * 60_000))) return { error: "rate" };
+  const { getCustomer } = await import("@/server/auth");
+  const me = await getCustomer();
+  if (!me) return { error: "not_yours" };
+  const { requestWithdrawal } = await import("@/server/product-referrals");
+  const method = fd.get("method") === "instapay" ? "instapay" : "wallet";
+  const r = await requestWithdrawal(me.id, Number(fd.get("linkId")), method, String(fd.get("account") ?? "").slice(0, 60));
+  if (!r.ok) return { error: r.error };
+  const { revalidatePath } = await import("next/cache");
+  revalidatePath(`/${loc(fd.get("locale"))}/account`);
+  return { ok: true, amount: r.amount };
+}

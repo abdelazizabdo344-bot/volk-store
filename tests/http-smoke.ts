@@ -316,6 +316,35 @@ async function main() {
   lk = await db.query.referralLinks.findFirst({ where: eq(schema.referralLinks.id, link!.id) });
   ok(lo?.returnedAt && lo.referralState === "void" && lk?.progress === 1 && (await linkBal(link!.id)) === 50, "a return after approval takes the credit and the step back", `${res.status}`);
 
+  // Cash-out (wallet / InstaPay), off unless the owner allows it
+  ok(!(await get("/ar/account", custCookie)).html.includes("data-cash-out"), "no cash-out while the owner hasn't allowed it");
+  await submit("/admin/referrals", { referralWindowDays: "30", returnWindowDays: "14", creditCap: "", creditCashable: "on", minWithdrawal: "100" }, { cookie: adminCookie, marker: "referralWindowDays" });
+  let acc = await get("/ar/account", custCookie);
+  ok(!acc.html.includes("data-cash-out") && acc.html.includes("تقدر تسحب من"), "below the minimum: shows the minimum, no form");
+  await submit("/admin/referrals", { referralWindowDays: "30", returnWindowDays: "14", creditCap: "", creditCashable: "on", minWithdrawal: "" }, { cookie: adminCookie, marker: "referralWindowDays" });
+  acc = await get("/ar/account", custCookie);
+  ok(acc.html.includes("data-cash-out"), "with cash-out on, the customer sees the form");
+  res = await submit("/ar/account", { linkId: String(link!.id), method: "wallet", account: "12345", locale: "ar" }, { cookie: custCookie, marker: "account" });
+  ok(!(await db.query.withdrawals.findFirst()) && (await linkBal(link!.id)) === 50, "a wrong wallet number is refused");
+  res = await submit("/ar/account", { linkId: String(link!.id), method: "wallet", account: "0100 111 2222", locale: "ar" }, { cookie: custCookie, marker: "account" });
+  let wd = await db.query.withdrawals.findFirst({ where: eq(schema.withdrawals.referralLinkId, link!.id) });
+  lk = await db.query.referralLinks.findFirst({ where: eq(schema.referralLinks.id, link!.id) });
+  ok(wd?.status === "pending" && wd.amount === 50 && wd.account === "01001112222" && (await linkBal(link!.id)) === 0 && lk?.progress === 0, "cash-out request takes the whole credit and starts the count again", `${res.status}`);
+  acc = await get("/ar/account", custCookie);
+  ok(acc.html.includes('data-withdrawal="pending"') && !acc.html.includes("data-cash-out"), "the customer sees it on its way, no second request");
+  ok((await get("/admin/referrals", adminCookie)).html.includes(`data-cash-out-row="${wd!.id}"`), "owner sees the cash-out request");
+  await submit("/admin/referrals", { withdrawalId: String(wd!.id), decision: "reject" }, { cookie: adminCookie, marker: "withdrawalId" }).catch(() => null);
+  wd = await db.query.withdrawals.findFirst({ where: eq(schema.withdrawals.id, wd!.id) });
+  lk = await db.query.referralLinks.findFirst({ where: eq(schema.referralLinks.id, link!.id) });
+  ok(wd?.status === "rejected" && (await linkBal(link!.id)) === 50 && lk?.progress === 1, "rejecting gives the credit and the count back", wd?.status);
+  res = await submit("/ar/account", { linkId: String(link!.id), method: "instapay", account: "QA.User@InstaPay", locale: "ar" }, { cookie: custCookie, marker: "account" });
+  wd = await db.query.withdrawals.findFirst({ where: eq(schema.withdrawals.status, "pending") });
+  ok(wd?.method === "instapay" && wd.account === "qa.user@instapay", "InstaPay address is accepted");
+  await submit("/admin/referrals", { withdrawalId: String(wd!.id), decision: "paid", reference: "IPN-123" }, { cookie: adminCookie, marker: "reference" });
+  wd = await db.query.withdrawals.findFirst({ where: eq(schema.withdrawals.id, wd!.id) });
+  ok(wd?.status === "paid" && wd.reference === "IPN-123" && (await linkBal(link!.id)) === 0, "owner marks it sent with the transfer number");
+  ok((await get("/ar/account", custCookie)).html.includes('data-withdrawal="paid"'), "the customer sees it was sent");
+
   await db.update(schema.referralLinks).set({ status: "paused" }).where(eq(schema.referralLinks.id, link!.id));
   o = await fromLink("01011110004", { area: "Zamalek", address: "QA paused street 4" });
   lo = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, o.body.orderNumber) });
