@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { Logo, Metal } from "@/components/Logo";
 import { IconFacebook, IconInstagram, IconTikTok, IconWhatsApp } from "@/components/Icons";
 import { getDict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
@@ -52,16 +52,16 @@ export function Footer({ locale, categories, settings }: { locale: Locale; categ
             <Link href={L("/contact")} className="link-draw">{t.footer.contact}</Link>
           </FooterCol>
           <FooterCol title={t.footer.brand}>
-            <Link href={L("/about")} className="link-draw">{t.footer.about}</Link>
+            <Link href={L("/about")} className="link-draw"><Metal text={t.footer.about} /></Link>
             <Link href={L("/privacy")} className="link-draw">{t.footer.privacy}</Link>
             <Link href={L("/terms")} className="link-draw">{t.footer.terms}</Link>
           </FooterCol>
         </div>
         <div className="mt-16 overflow-hidden" aria-hidden="true">
-          <Logo className="w-full h-auto text-paper/[0.06]" />
+          <Logo flat className="w-full h-auto text-paper/[0.06]" />
         </div>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-between text-xs text-paper/50">
-          <p>© {new Date().getFullYear()} VOLK. {t.footer.rights}</p>
+          <p>© {new Date().getFullYear()} <span className="vk-metal">VOLK</span>. {t.footer.rights}</p>
           <p>{t.footer.payments}</p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export function Footer({ locale, categories, settings }: { locale: Locale; categ
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="eyebrow text-paper/50 mb-4">{title}</h3>
+      <h3 className="eyebrow text-paper/50 mb-4"><Metal text={title} /></h3>
       <div className="flex flex-col items-start gap-3 text-sm">{children}</div>
     </div>
   );

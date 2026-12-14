@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { IconArrow } from "@/components/Icons";
-import { Logo, Monogram } from "@/components/Logo";
+import { Logo, Monogram, Metal } from "@/components/Logo";
 import { ProductCard } from "@/components/store/ProductCard";
 import { Newsletter } from "@/components/store/Newsletter";
 import { TrustStrip } from "@/components/store/TrustStrip";
@@ -35,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         ) : (
           <div aria-hidden="true" className="absolute inset-0 grid place-items-center pointer-events-none">
-            <Logo className="wordmark-sweep w-[112%] max-w-none h-auto text-paper/[0.07]" />
+            <Logo flat className="wordmark-sweep w-[112%] max-w-none h-auto text-paper/[0.07]" />
           </div>
         )}
         <div className="relative container-x flex-1 flex flex-col justify-end pb-12 sm:pb-16 pt-24">
@@ -51,7 +51,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </div>
         <div className="vh-lock" aria-hidden="true">
-          <div className="vh-lock-row"><span /><b>VOLK</b><span /></div>
+          <div className="vh-lock-row"><span /><b className="vk-metal">VOLK</b><span /></div>
           <p>{t.heroTagline}</p>
         </div>
       </section>
@@ -157,9 +157,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         <div className="grid md:grid-cols-[1.3fr_1fr] gap-10 md:gap-20 items-end" data-reveal>
           <h2 className="display text-[clamp(2.6rem,7vw,6.5rem)]">{t.home.aboutTitle}</h2>
           <div>
-            <p className="text-lg leading-relaxed text-ink/80">{t.home.aboutBody}</p>
+            <p className="text-lg leading-relaxed text-ink/80"><Metal text={t.home.aboutBody} /></p>
             <Link href={`/${locale}/about`} className="mt-6 inline-flex items-center gap-2 font-semibold link-draw">
-              {t.home.aboutLink} <IconArrow />
+              <Metal text={t.home.aboutLink} /> <IconArrow />
             </Link>
           </div>
         </div>
