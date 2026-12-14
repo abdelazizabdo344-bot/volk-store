@@ -5,6 +5,7 @@ import { newAccessToken, newOrderNumber } from "@/lib/order-number";
 import { normalizeEgPhone } from "@/lib/phone";
 import type { CheckoutInput } from "@/schemas/checkout";
 import { consumeRewards, getCreditBalance, onOrderStatusChange, resolveCode, type AppliedCode, type CodeError } from "./rewards";
+import { consumeLinkBenefit, findAttribution, findLinkBenefit, onStatusChangeForLinks } from "./product-referrals";
 import { getAvailablePaymentMethods, getSettings } from "./settings";
 
 const { orders, orderItems, orderEvents, variants, products, productImages, shippingZones } = schema;
@@ -40,7 +41,7 @@ export type QuoteLine = {
   problem: null | "unavailable" | "insufficient_stock";
 };
 
-export type QuoteOptions = { code?: string | null; phone?: string | null; customerId?: number | null; useCredit?: boolean };
+export type QuoteOptions = { code?: string | null; phone?: string | null; customerId?: number | null; useCredit?: boolean; useLinkCredit?: boolean };
 
 /** Prices, stock, discounts and credit come from the database only, never from the browser. */
 export async function quoteCart(lines: { variantId: number; quantity: number }[], zoneId?: number | null, opts: QuoteOptions = {}) {
@@ -114,6 +115,12 @@ export async function quoteCart(lines: { variantId: number; quantity: number }[]
   }
   const discount = applied?.amount ?? 0;
 
+  // The buyer's own product link: a gift once reached, or the credit so far (one unit of that product only).
+  const okLines = out.filter((l) => !l.problem);
+  const { offer: linkBenefit, available: linkOffers } = await findLinkBenefit(opts.customerId ?? null, okLines.map((l) => ({ productId: l.productId, unitPrice: l.unitPrice })), !!opts.useLinkCredit);
+  const linkAmount = Math.min(linkBenefit?.amount ?? 0, subtotal - discount);
+  const itemsAfter = subtotal - discount - linkAmount;
+
   let shippingFee: number | null = null;
   if (zoneId) {
     const zone = await db.query.shippingZones.findFirst({ where: eq(shippingZones.id, zoneId) });
@@ -121,12 +128,14 @@ export async function quoteCart(lines: { variantId: number; quantity: number }[]
       const s = await getSettings();
       // Free shipping is judged on what the customer pays for the items, after the discount.
       shippingFee = s.shipping.freeShippingOver && subtotal - discount >= s.shipping.freeShippingOver ? 0 : zone.fee;
+      // Gift whose shipping the brand pays, ordered on its own: no shipping fee.
+      if (linkBenefit?.kind === "gift" && linkBenefit.giftShippingByBrand && itemsAfter === 0) shippingFee = 0;
     }
   }
 
   // Store credit (signed-in customers only) can cover items and shipping.
   const creditAvailable = opts.customerId ? await getCreditBalance(opts.customerId) : 0;
-  const beforeCredit = subtotal - discount + (shippingFee ?? 0);
+  const beforeCredit = itemsAfter + (shippingFee ?? 0);
   const creditUsed = opts.useCredit ? Math.max(0, Math.min(creditAvailable, beforeCredit)) : 0;
 
   return {
@@ -138,13 +147,17 @@ export async function quoteCart(lines: { variantId: number; quantity: number }[]
     codeMinSubtotal,
     creditAvailable,
     creditUsed,
+    /** Credit or gift from the buyer's own product link */
+    link: linkBenefit ? { kind: linkBenefit.kind, productId: linkBenefit.productId, amount: linkAmount } : null,
+    linkOffers: linkOffers.map((o) => ({ kind: o.kind, productId: o.productId, amount: o.amount })),
     total: shippingFee === null ? null : beforeCredit - creditUsed,
     /** Not sent to the browser by the quote route */
     _applied: applied,
+    _link: linkBenefit ? { ...linkBenefit, amount: linkAmount } : null,
   };
 }
 
-export async function placeOrder(input: CheckoutInput, opts: { customerId?: number | null; isTest?: boolean } = {}) {
+export async function placeOrder(input: CheckoutInput, opts: { customerId?: number | null; isTest?: boolean; refCookie?: string | null } = {}) {
   const phone = normalizeEgPhone(input.phone);
   if (!phone) throw new OrderError("invalid_phone");
   const methods = await getAvailablePaymentMethods();
@@ -155,6 +168,7 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
     phone,
     customerId: opts.customerId ?? null,
     useCredit: !!input.useCredit && !!opts.customerId,
+    useLinkCredit: !!input.useLinkCredit && !!opts.customerId,
   });
   const bad = quote.lines.filter((l) => l.problem);
   if (bad.length) throw new OrderError("stock", bad.map((b) => ({ variantId: b.variantId, available: b.available })));
@@ -163,6 +177,7 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
   if (quote.codeError) throw new OrderError(quote.codeError, quote.codeMinSubtotal ? { minSubtotal: quote.codeMinSubtotal } : undefined);
   if (quote.total === 0 && input.paymentMethod !== "cod") throw new OrderError("nothing_to_pay_online");
   const applied = quote._applied;
+  const link = quote._link;
   const zone = (await db.query.shippingZones.findFirst({ where: eq(shippingZones.id, input.zoneId) }))!;
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -178,6 +193,14 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
             .returning({ id: variants.id });
           if (res.length === 0) throw new OrderError("stock", [{ variantId: l.variantId }]);
         }
+        const attribution = await findAttribution(tx, {
+          refCookie: opts.refCookie,
+          productIds: quote.lines.map((l) => l.productId),
+          customerId: opts.customerId ?? null,
+          phone,
+          area: input.area,
+          address: input.address,
+        });
         const [order] = await tx
           .insert(orders)
           .values({
@@ -202,6 +225,13 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
             creditUsed: quote.creditUsed,
             referrerId: applied?.kind === "referral" ? applied.referrerId : null,
             referralReward: applied?.kind === "referral" ? applied.reward : 0,
+            referralLinkId: attribution?.linkId ?? null,
+            referralCredit: attribution?.credit ?? 0,
+            referralState: attribution ? "pending" : null,
+            referralFlags: attribution?.flags ?? [],
+            linkSpendLinkId: link?.linkId ?? null,
+            linkCreditUsed: link?.amount ?? 0,
+            isGift: link?.kind === "gift",
             total: quote.total!,
             locale: input.locale,
             isTest: opts.isTest ?? false,
@@ -209,9 +239,13 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
           .returning();
         try {
           await consumeRewards(tx, { id: order.id, phone, customerId: order.customerId }, applied, quote.creditUsed);
+          if (link && order.customerId) {
+            const { progressUsed } = await consumeLinkBenefit(tx, order.id, order.customerId, link);
+            await tx.update(orders).set({ linkProgressUsed: progressUsed }).where(eq(orders.id, order.id));
+          }
         } catch (e) {
           const code = e instanceof Error ? e.message : "";
-          if (["code_used_up", "referral_not_first_order", "credit_changed"].includes(code)) throw new OrderError(code);
+          if (["code_used_up", "referral_not_first_order", "credit_changed", "link_changed"].includes(code)) throw new OrderError(code);
           throw e;
         }
         await tx.insert(orderItems).values(
@@ -284,7 +318,8 @@ export async function updateOrderStatus(orderId: number, status: OrderStatus, ac
       }
     }
     const rewardPatch = await onOrderStatusChange(tx, o, status);
-    const [updated] = await tx.update(orders).set({ ...rewardPatch, status, updatedAt: new Date() }).where(eq(orders.id, orderId)).returning();
+    const linkPatch = await onStatusChangeForLinks(tx, o, status);
+    const [updated] = await tx.update(orders).set({ ...rewardPatch, ...linkPatch, status, updatedAt: new Date() }).where(eq(orders.id, orderId)).returning();
     await tx.insert(orderEvents).values({ orderId, status, actor, note: note || null });
     return updated;
   });

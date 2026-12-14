@@ -22,6 +22,8 @@ export const checkoutSchema = z.object({
   code: z.string().trim().max(32).optional().default(""),
   /** Spend store credit (signed-in customers) */
   useCredit: z.boolean().optional().default(false),
+  /** Spend the credit from the buyer's own product link (a gift is applied automatically) */
+  useLinkCredit: z.boolean().optional().default(false),
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

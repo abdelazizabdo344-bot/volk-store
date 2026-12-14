@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderUpdateForm } from "@/components/admin/OrderUpdateForm";
+import { ReturnedForm } from "@/components/admin/ReferralForms";
 import { db, schema } from "@/lib/db";
 import { getDict } from "@/lib/dictionaries";
 import { formatDate, formatEGP } from "@/lib/i18n";
@@ -18,6 +19,15 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
   const o = await db.query.orders.findFirst({ where: eq(schema.orders.id, id), with: { items: true, events: { orderBy: [asc(schema.orderEvents.createdAt)] } } });
   if (!o) notFound();
   const wa = `https://wa.me/2${o.phone}`;
+  const refLink = o.referralLinkId
+    ? await db
+        .select({ code: schema.referralLinks.code, owner: schema.customers.name, phone: schema.customers.phone })
+        .from(schema.referralLinks)
+        .innerJoin(schema.customers, eq(schema.customers.id, schema.referralLinks.customerId))
+        .where(eq(schema.referralLinks.id, o.referralLinkId))
+        .then((r) => r[0])
+    : null;
+  const REF_STATE: Record<string, string> = { pending: "لسه ما اتحسبش", credited: "اتحسب والرصيد نزل", rejected: "اترفض", void: "مش هيتحسب (اتلغى أو رجع)" };
   return (
     <div>
       <Link href="/admin/orders" className="text-sm text-mute">→ الطلبات</Link>
@@ -80,6 +90,9 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
               {o.discountAmount ? (
                 <div className="flex justify-between"><dt>{o.referrerId ? "خصم كود صاحب" : "كود خصم"} <span className="num" dir="ltr">{o.discountCode}</span></dt><dd className="num">−<bdi>{formatEGP(o.discountAmount, "ar")}</bdi></dd></div>
               ) : null}
+              {o.linkCreditUsed ? (
+                <div className="flex justify-between"><dt>{o.isGift ? "هدية (شارك واكسب)" : "رصيد المنتج"}</dt><dd className="num">−<bdi>{formatEGP(o.linkCreditUsed, "ar")}</bdi></dd></div>
+              ) : null}
               {o.creditUsed ? (
                 <div className="flex justify-between"><dt>رصيد العميل</dt><dd className="num">−<bdi>{formatEGP(o.creditUsed, "ar")}</bdi></dd></div>
               ) : null}
@@ -92,6 +105,17 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
               </p>
             ) : null}
           </section>
+          {refLink && o.referralState ? (
+            <section className="text-sm bg-bone p-3 space-y-1" data-ref-state={o.referralState}>
+              <p>
+                جاي من لينك <span className="num" dir="ltr">{refLink.code}</span> بتاع {refLink.owner} <span className="num" dir="ltr">{refLink.phone}</span>.
+                الرصيد عند الاكتمال: <span className="num">{formatEGP(o.referralCredit, "ar")}</span>.
+              </p>
+              <p className="font-semibold">{REF_STATE[o.referralState]}</p>
+              {o.referralFlags.includes("same_address") ? <p className="text-danger">⚠ نفس عنوان طلب تاني على اللينك أو عنوان صاحب اللينك</p> : null}
+            </section>
+          ) : null}
+          {o.returnedAt ? <p className="text-sm font-semibold text-danger">الطلب رجع ({formatDate(o.returnedAt, "ar")})</p> : null}
           <section>
             <h2 className="eyebrow text-mute">السجل</h2>
             <ul className="mt-3 space-y-2 text-sm">
@@ -108,6 +132,7 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
         </div>
         <aside className="border border-line p-5 lg:sticky lg:top-6">
           <OrderUpdateForm order={o} />
+          {o.status === "delivered" && !o.returnedAt ? <ReturnedForm id={o.id} /> : null}
         </aside>
       </div>
     </div>

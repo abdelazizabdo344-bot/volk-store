@@ -9,6 +9,9 @@ import { useStore, type CartLine } from "./StoreProvider";
 
 export type ServerQuoteLine = {
   variantId: number;
+  productId?: number;
+  nameAr?: string;
+  nameEn?: string;
   unitPrice: number;
   available: number;
   problem: null | "unavailable" | "insufficient_stock";
@@ -24,14 +27,16 @@ export type ServerQuote = {
   codeMinSubtotal?: number;
   creditAvailable?: number;
   creditUsed?: number;
+  link?: { kind: "gift" | "credit"; productId: number; amount: number } | null;
+  linkOffers?: { kind: "gift" | "credit"; productId: number; amount: number }[];
 };
 
 /** Re-checks the cart with the server: live prices, stock, discount codes and credit, never the browser's copy. */
-export function useCartQuote(lines: CartLine[], zoneId?: number | null, extra: { code?: string; phone?: string; useCredit?: boolean } = {}) {
+export function useCartQuote(lines: CartLine[], zoneId?: number | null, extra: { code?: string; phone?: string; useCredit?: boolean; useLinkCredit?: boolean } = {}) {
   const [quote, setQuote] = useState<ServerQuote | null>(null);
   const [loading, setLoading] = useState(false);
   const key =
-    JSON.stringify(lines.map((l) => [l.variantId, l.quantity])) + `|${zoneId ?? ""}|${extra.code ?? ""}|${extra.phone ?? ""}|${extra.useCredit ? 1 : 0}`;
+    JSON.stringify(lines.map((l) => [l.variantId, l.quantity])) + `|${zoneId ?? ""}|${extra.code ?? ""}|${extra.phone ?? ""}|${extra.useCredit ? 1 : 0}|${extra.useLinkCredit ? 1 : 0}`;
   useEffect(() => {
     if (lines.length === 0) {
       setQuote(null);
@@ -48,6 +53,7 @@ export function useCartQuote(lines: CartLine[], zoneId?: number | null, extra: {
         ...(extra.code ? { code: extra.code } : {}),
         ...(extra.phone ? { phone: extra.phone } : {}),
         ...(extra.useCredit ? { useCredit: true } : {}),
+        ...(extra.useLinkCredit ? { useLinkCredit: true } : {}),
       }),
       signal: ctrl.signal,
     })

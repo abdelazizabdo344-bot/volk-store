@@ -12,6 +12,11 @@ import { CUSTOMER_SESSION_SEC, hashPassword, verifyCustomerLogin } from "@/serve
 export type AuthState = { error?: "invalid" | "exists" | "rate" | "fields"; fields?: string[] } | undefined;
 
 const loc = (v: FormDataEntryValue | null) => (typeof v === "string" && isLocale(v) ? v : "ar");
+/** Where to go after signing in. Only our own account page (e.g. to finish taking a product link). */
+const after = (fd: FormData) => {
+  const next = String(fd.get("next") ?? "");
+  return /^\/(ar|en)\/account\?take=\d{1,9}$/.test(next) ? next : `/${loc(fd.get("locale"))}/account`;
+};
 
 async function startSession(id: number) {
   await setSessionCookie(CUSTOMER_COOKIE, await signSession({ sub: String(id), kind: "customer" }, CUSTOMER_SESSION_SEC), CUSTOMER_SESSION_SEC);
@@ -25,7 +30,7 @@ export async function loginCustomer(_: AuthState, fd: FormData): Promise<AuthSta
   const user = await verifyCustomerLogin(identifier, password, normalizeEgPhone(identifier));
   if (!user) return { error: "invalid" };
   await startSession(user.id);
-  redirect(`/${loc(fd.get("locale"))}/account`);
+  redirect(after(fd));
 }
 
 const registerSchema = z.object({
@@ -54,7 +59,7 @@ export async function registerCustomer(_: AuthState, fd: FormData): Promise<Auth
     .values({ name: parsed.data.name, phone, email, passwordHash: await hashPassword(parsed.data.password) })
     .returning({ id: schema.customers.id });
   await startSession(c.id);
-  redirect(`/${loc(fd.get("locale"))}/account`);
+  redirect(after(fd));
 }
 
 export async function logoutCustomer(fd: FormData) {

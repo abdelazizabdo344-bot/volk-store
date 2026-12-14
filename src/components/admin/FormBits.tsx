@@ -21,7 +21,7 @@ export function AField({ label, name, defaultValue, type = "text", dir, hint, re
   return (
     <div>
       <label className="label" htmlFor={name}>{label}</label>
-      <input id={name} name={name} type={type} defaultValue={defaultValue ?? ""} dir={dir} required={required} className="field" {...rest} />
+      <input id={name} name={name} type={type} {...(rest.value === undefined ? { defaultValue: defaultValue ?? "" } : {})} dir={dir} required={required} className="field" {...rest} />
       {hint ? <p className="mt-1 text-xs text-mute">{hint}</p> : null}
     </div>
   );

@@ -423,24 +423,6 @@ export async function toggleDiscountCode(fd: FormData) {
   revalidatePath("/admin/discounts");
 }
 
-export async function saveReferralSettings(_: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin("owner");
-  const num = (k: string) => {
-    const v = str(fd, k, 7);
-    return v === "" ? null : Number(v);
-  };
-  const friend = num("friendDiscount");
-  const reward = num("referrerReward");
-  const min = num("minSubtotal");
-  if (friend === null || !Number.isInteger(friend) || friend < 0) return { error: "خصم الصاحب لازم يكون رقم صحيح (٠ أو أكتر)" };
-  if (reward === null || !Number.isInteger(reward) || reward < 0) return { error: "رصيد صاحب الكود لازم يكون رقم صحيح (٠ أو أكتر)" };
-  if (min !== null && (!Number.isInteger(min) || min <= 0)) return { error: "الحد الأدنى لازم يكون رقم صحيح أو فاضي" };
-  if (min !== null && friend >= min) return { error: "خصم الصاحب لازم يكون أقل من الحد الأدنى للطلب" };
-  await saveSetting("referral", { enabled: fd.get("enabled") === "on", friendDiscount: friend, referrerReward: reward, minSubtotal: min });
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
-
 /** Owner gives or takes store credit by hand (e.g. goodwill after a late delivery). */
 export async function adjustCustomerCredit(_: FormState, fd: FormData): Promise<FormState> {
   const admin = await requireAdmin("owner");
@@ -464,4 +446,107 @@ export async function adjustCustomerCredit(_: FormState, fd: FormData): Promise<
   if (!ok) return { error: `رصيد العميل ${c.creditBalance} ج.م بس، مينفعش يقل عن صفر` };
   revalidatePath("/admin/discounts");
   return { ok: true };
+}
+
+/* ---------- share and earn (product links) ---------- */
+
+/** Empty field = not filled yet (null). Anything else must be a whole number in range. */
+function optInt(fd: FormData, k: string, min: number, max: number): number | null | "bad" {
+  const v = str(fd, k, 9);
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : "bad";
+}
+
+export async function saveReferralGlobals(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin("owner");
+  const referralWindowDays = optInt(fd, "referralWindowDays", 1, 400);
+  const returnWindowDays = optInt(fd, "returnWindowDays", 0, 365);
+  const creditCap = optInt(fd, "creditCap", 1, 1_000_000);
+  if (referralWindowDays === "bad") return { error: "نافذة الإحالة لازم تكون عدد أيام من ١ لـ ٤٠٠" };
+  if (returnWindowDays === "bad") return { error: "مدة الاسترجاع لازم تكون عدد أيام صحيح" };
+  if (creditCap === "bad") return { error: "سقف الرصيد لازم يكون رقم صحيح أو فاضي" };
+  await saveSetting("productReferral", { referralWindowDays, returnWindowDays, creditCap, creditCashable: false });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function saveReferralProgram(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin("owner");
+  const productId = Number(fd.get("productId"));
+  if (!Number.isInteger(productId)) return { error: "منتج غير معروف" };
+  const product = await db.query.products.findFirst({ where: eq(schema.products.id, productId) });
+  if (!product) return { error: "منتج غير معروف" };
+  const fields = {
+    creditPerOrder: optInt(fd, "creditPerOrder", 1, 1_000_000),
+    ordersForGift: optInt(fd, "ordersForGift", 1, 1000),
+    giftShippingCost: optInt(fd, "giftShippingCost", 0, 1_000_000),
+    maxGifts: optInt(fd, "maxGifts", 1, 1000),
+    unitCost: optInt(fd, "unitCost", 0, 1_000_000),
+    packaging: optInt(fd, "packaging", 0, 1_000_000),
+    shippingCost: optInt(fd, "shippingCost", 0, 1_000_000),
+    returnRatePct: optInt(fd, "returnRatePct", 0, 100),
+    returnCost: optInt(fd, "returnCost", 0, 1_000_000),
+    paymentFee: optInt(fd, "paymentFee", 0, 1_000_000),
+  };
+  const bad = Object.entries(fields).find(([, v]) => v === "bad");
+  if (bad) return { error: "في رقم مكتوب غلط. كل الخانات أرقام صحيحة من غير كسور." };
+  const values = { ...(fields as Record<keyof typeof fields, number | null>), giftShippingPayer: fd.get("giftShippingPayer") === "brand" ? "brand" : "customer", enabled: fd.get("enabled") === "on" };
+  if (values.enabled) {
+    const { calcProgram } = await import("@/lib/referral-math");
+    const { productReferral: g } = await getSettings();
+    const calc = calcProgram(
+      { price: product.price, ...values, giftShippingPayer: values.giftShippingPayer as "brand" | "customer" },
+      { creditCap: g.creditCap },
+    );
+    if (calc.missing.length) return { error: "مينفعش تشغّل البرنامج قبل ما كل الأرقام تتملا." };
+    if (calc.errors.length) return { error: calc.errors[0] };
+    if (g.referralWindowDays === null || g.returnWindowDays === null) return { error: "املا نافذة الإحالة ومدة الاسترجاع في الإعدادات العامة الأول." };
+  }
+  await db
+    .insert(schema.referralPrograms)
+    .values({ productId, ...values, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: schema.referralPrograms.productId, set: { ...values, updatedAt: new Date() } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function reviewReferral(fd: FormData) {
+  const admin = await requireAdmin("owner");
+  const id = Number(fd.get("orderId"));
+  const decision = fd.get("decision");
+  if (!Number.isInteger(id)) return;
+  const { approveAttribution, rejectAttribution } = await import("@/server/product-referrals");
+  try {
+    if (decision === "approve") await approveAttribution(id, admin.email);
+    else if (decision === "reject") await rejectAttribution(id);
+  } catch (e) {
+    if (!(e instanceof Error && ["not_pending", "not_eligible"].includes(e.message))) throw e;
+  }
+  revalidatePath("/admin/referrals");
+}
+
+export async function markOrderReturned(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id)) return { error: "طلب غير معروف" };
+  const { markReturned } = await import("@/server/product-referrals");
+  try {
+    await markReturned(id);
+  } catch (e) {
+    if (e instanceof Error && e.message === "not_delivered") return { error: "المرتجع بيتسجل بعد التسليم بس. لو الطلب ما اتسلمش، الغيه." };
+    throw e;
+  }
+  revalidatePath(`/admin/orders/${id}`);
+  return { ok: true };
+}
+
+export async function toggleReferralLink(fd: FormData) {
+  await requireAdmin("owner");
+  const id = Number(fd.get("linkId"));
+  const status = fd.get("status") === "paused" ? "paused" : "active";
+  if (!Number.isInteger(id)) return;
+  const { setLinkStatus } = await import("@/server/product-referrals");
+  await setLinkStatus(id, status);
+  revalidatePath("/admin/referrals");
 }

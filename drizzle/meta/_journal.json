@@ -22,6 +22,13 @@
       "when": 1797258286852,
       "tag": "0002_referrals_discounts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797263657803,
+      "tag": "0003_product_links",
+      "breakpoints": true
     }
   ]
 }

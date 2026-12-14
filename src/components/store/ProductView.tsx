@@ -30,7 +30,7 @@ type Product = {
   variants: Variant[];
 };
 
-export function ProductView({ locale, product: p, whatsappNumber, cod, url }: { locale: Locale; product: Product; whatsappNumber: string; cod: boolean; url: string }) {
+export function ProductView({ locale, product: p, whatsappNumber, cod, url, shareEarn }: { locale: Locale; product: Product; whatsappNumber: string; cod: boolean; url: string; shareEarn?: React.ReactNode }) {
   const t = getDict(locale);
   const router = useRouter();
   const { add, openDrawer, lines } = useStore();
@@ -302,6 +302,7 @@ export function ProductView({ locale, product: p, whatsappNumber, cod, url }: { 
         </div>
 
         <TrustStrip locale={locale} cod={cod} variant="compact" />
+        {shareEarn}
 
         <div className="mt-10 divide-y divide-line border-y border-line">
           {p.description ? (
