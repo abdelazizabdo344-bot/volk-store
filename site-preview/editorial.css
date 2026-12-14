@@ -189,7 +189,7 @@ main:not(:has(>section.vh)) .field{background:var(--surface)}
 
 /* tiles that sit on photos or are "coming soon" keep their dark look on light sections */
 .vc-soon,.vc-hd,.vc>a{--bg:#0B0B0B;--surface:#131313;--ink:#F5F3EF;--muted:#8A8A8A;--line:#262626;
-  --color-paper:#0B0B0B;--color-ink:#F5F3EF;--color-line:#262626;--color-mute:#8A8A8A;
+  --color-paper:#F5F3EF;--color-ink:#0B0B0B;--color-ink-2:#1A1A1A;--color-line:#262626;--color-mute:#8A8A8A;
   --vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#8c8c8c;--vm4:#ececec;--vm5:#9a9a9a}
 .vc>a,.vc-hd{color:#F5F3EF}
 
@@ -199,9 +199,8 @@ main{overflow-x:clip}
 .vt::before,main>section.bg-bone::before,main>section.container-x::before,main:not(:has(>section.vh))::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;top:-20%;bottom:-20%;
   left:calc(50% - 60vw);width:120vw;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
-  background-size:520px 520px;opacity:.16;will-change:transform}
-main>section.container-x::before{opacity:.1}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 1000' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .007' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='1400' height='1000' filter='url(%23c)'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;opacity:.16;will-change:transform}
+main>section.container-x::before{opacity:.08}
 main:not(:has(>section.vh))::before{position:fixed;top:-10%;bottom:-10%;opacity:.12}
 
 @media (prefers-reduced-motion:no-preference){
