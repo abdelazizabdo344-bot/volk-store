@@ -20,3 +20,9 @@
 .vh-lock-row span:last-child{--vl:left}
 .vh-lock b{font-family:var(--font-latin,inherit);font-weight:700;letter-spacing:.55em;margin-inline-end:-.55em;font-size:1rem}
 .vh-lock p{margin-top:.4rem;font-size:.68rem;letter-spacing:.5em;margin-inline-end:-.5em;color:#f7f7f5a6}
+/* Phones and tablets: keep the VOLK badge above the headline, like the reference */
+@media (max-width:63.99rem){
+  .vh-media{background:#0b0b0b}
+  .vh-media picture,.vh-media img{height:74%}
+  .vh-shade{background:linear-gradient(to top,#0b0b0b 0%,#0b0b0b 30%,rgb(11 11 11/.55) 42%,rgb(11 11 11/.1) 62%,rgb(11 11 11/0) 100%)}
+}
