@@ -18,6 +18,10 @@ export const checkoutSchema = z.object({
   notes: z.string().trim().max(500).optional().default(""),
   paymentMethod: z.enum(["cod", "wallet", "card"]),
   locale: z.enum(["ar", "en"]).default("ar"),
+  /** Discount or referral code */
+  code: z.string().trim().max(32).optional().default(""),
+  /** Spend store credit (signed-in customers) */
+  useCredit: z.boolean().optional().default(false),
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

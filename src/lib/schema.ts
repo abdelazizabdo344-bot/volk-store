@@ -26,6 +26,8 @@ export const orderStatus = pgEnum("order_status", [
 export const paymentStatus = pgEnum("payment_status", ["unpaid", "pending", "paid", "failed", "refunded"]);
 export const adminRole = pgEnum("admin_role", ["owner", "staff"]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
+export const discountKind = pgEnum("discount_kind", ["percent", "fixed"]);
+export const creditReason = pgEnum("credit_reason", ["referral_reward", "referral_reversal", "order_payment", "order_refund", "admin_adjust"]);
 
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
@@ -119,8 +121,52 @@ export const customers = pgTable("customers", {
   email: text("email").unique(),
   phone: text("phone").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  /** Personal code a customer shares with friends, e.g. VOLK-7KQ2M. Created on first visit to the account page. */
+  referralCode: text("referral_code").unique(),
+  /** Store credit in whole EGP. Every change is also written to credit_ledger. */
+  creditBalance: integer("credit_balance").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [check("customers_credit_non_negative", sql`${t.creditBalance} >= 0`)]);
+
+/** Every change to a customer's store credit, positive or negative. */
+export const creditLedger = pgTable(
+  "credit_ledger",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    reason: creditReason("reason").notNull(),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("credit_ledger_customer_idx").on(t.customerId, t.createdAt)],
+);
+
+/** Discount codes made in the admin (e.g. LAUNCH10). Referral codes live on customers, not here. */
+export const discountCodes = pgTable(
+  "discount_codes",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull().unique(),
+    kind: discountKind("kind").notNull(),
+    /** Percent (1-90) or whole EGP, depending on kind */
+    value: integer("value").notNull(),
+    minSubtotal: integer("min_subtotal"),
+    /** Total uses allowed across all customers. Null = no limit. */
+    maxUses: integer("max_uses"),
+    usedCount: integer("used_count").notNull().default(0),
+    /** One use per mobile number */
+    oncePerCustomer: boolean("once_per_customer").notNull().default(true),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("discount_codes_value_positive", sql`${t.value} > 0`)],
+);
 
 export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
@@ -164,6 +210,16 @@ export const orders = pgTable(
     status: orderStatus("status").notNull().default("pending_review"),
     subtotal: integer("subtotal").notNull(),
     shippingFee: integer("shipping_fee").notNull(),
+    /** Code typed at checkout (discount or referral code), as entered after clean-up */
+    discountCode: text("discount_code"),
+    discountCodeId: integer("discount_code_id").references(() => discountCodes.id, { onDelete: "set null" }),
+    discountAmount: integer("discount_amount").notNull().default(0),
+    /** Store credit spent on this order */
+    creditUsed: integer("credit_used").notNull().default(0),
+    /** Customer whose referral code was used. They get referralReward credit when this order is delivered. */
+    referrerId: integer("referrer_id").references(() => customers.id, { onDelete: "set null" }),
+    referralReward: integer("referral_reward").notNull().default(0),
+    referralRewardedAt: timestamp("referral_rewarded_at", { withTimezone: true }),
     total: integer("total").notNull(),
     courier: text("courier"),
     trackingNumber: text("tracking_number"),
@@ -176,6 +232,7 @@ export const orders = pgTable(
     index("orders_status_created_idx").on(t.status, t.createdAt),
     index("orders_customer_idx").on(t.customerId),
     index("orders_phone_idx").on(t.phone),
+    index("orders_referrer_idx").on(t.referrerId),
   ],
 );
 

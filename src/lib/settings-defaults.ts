@@ -18,6 +18,8 @@ export type StoreSettings = {
     editorialImages: string[];
   };
   newsletter: { enabled: boolean };
+  /** Refer-a-friend: the friend gets a discount on their first order, the referrer gets store credit once it is delivered. */
+  referral: { enabled: boolean; friendDiscount: number; referrerReward: number; minSubtotal: number | null };
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -35,4 +37,5 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     editorialImages: [],
   },
   newsletter: { enabled: false },
+  referral: { enabled: true, friendDiscount: 100, referrerReward: 100, minSubtotal: null },
 };

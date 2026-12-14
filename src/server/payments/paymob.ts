@@ -43,6 +43,12 @@ export async function createCheckout(input: StartPaymentInput): Promise<{ redire
     description: i.name.slice(0, 255),
   }));
   if (input.shippingEgp > 0) items.push({ name: "Shipping", amount: input.shippingEgp * 100, quantity: 1, description: "Shipping" });
+  // Paymob wants the items to add up to the amount. With a discount or store credit they don't,
+  // so send the order as one line instead.
+  const itemsSum = items.reduce((s, i) => s + i.amount * i.quantity, 0);
+  if (itemsSum !== input.amountEgp * 100) {
+    items.splice(0, items.length, { name: `VOLK order ${input.orderNumber}`.slice(0, 50), amount: input.amountEgp * 100, quantity: 1, description: `VOLK order ${input.orderNumber}` });
+  }
 
   const res = await fetch(`${API}/v1/intention/`, {
     method: "POST",

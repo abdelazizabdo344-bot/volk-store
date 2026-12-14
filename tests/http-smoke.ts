@@ -38,8 +38,8 @@ async function submit(path: string, fields: Record<string, string | Blob>, opts:
   const r = await fetch(BASE + path, { method: "POST", body: fd, headers: { cookie: opts.cookie ?? "", "x-real-ip": ip() }, redirect: "manual" });
   return { status: r.status, html: await r.text(), location: r.headers.get("location"), setCookie: r.headers.get("set-cookie") ?? "" };
 }
-const json = (path: string, body?: unknown) =>
-  fetch(BASE + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-real-ip": ip() }, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
+const json = (path: string, body?: unknown, cookie = "") =>
+  fetch(BASE + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "x-real-ip": ip(), cookie }, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
 
 async function main() {
   // 1. Empty store
@@ -167,6 +167,75 @@ async function main() {
   ok(custCookie, "customer can create an account", `${res.status}`);
   ok((await get("/ar/account", custCookie)).html.includes("أهلاً، QA"), "signed-in customer sees their account");
 
+  // 11. Refer a friend, store credit and discount codes
+  await db.update(schema.variants).set({ stock: 20 }).where(eq(schema.variants.id, S));
+  const setStatus = async (num: string, status: string) => {
+    const row = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, num) });
+    await submit(`/admin/orders/${row!.id}`, { id: String(row!.id), status, courier: "", trackingNumber: "", paymentStatus: "unpaid", note: "" }, { cookie: adminCookie });
+    return db.query.orders.findFirst({ where: eq(schema.orders.id, row!.id) });
+  };
+  const balanceOf = async (phone: string) => (await db.query.customers.findFirst({ where: eq(schema.customers.phone, phone) }))?.creditBalance;
+  const acct = await get("/ar/account", custCookie);
+  const referrer = await db.query.customers.findFirst({ where: eq(schema.customers.phone, "01198765432") });
+  const refCode = referrer?.referralCode ?? "";
+  ok(/^VK[A-Z0-9]{5}$/.test(refCode) && acct.html.includes(refCode) && acct.html.includes("هات صاحبك"), "account page gives the customer a referral code", refCode);
+  const item = [{ variantId: S, quantity: 1 }];
+  let rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, code: refCode.toLowerCase(), phone: "01033334444" });
+  ok(rq.body?.discount?.kind === "referral" && rq.body?.discount?.amount === 100 && rq.body?.total === 460, "friend's code takes 100 off a first order (500 - 100 + 60)", JSON.stringify(rq.body));
+  rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, code: refCode }, custCookie);
+  ok(rq.body?.codeError === "referral_own_code" && !rq.body?.discount, "a customer can't use their own referral code");
+  rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, code: "NOPE123" });
+  ok(rq.body?.codeError === "code_invalid", "unknown code is reported");
+  o = await json("/api/orders", { ...base, phone: "01033334444", paymentMethod: "cod", items: item, code: "NOPE123" });
+  ok(o.status === 400 && o.body?.error?.code === "code_invalid", "an order with a wrong code is refused instead of charging full price silently");
+  o = await json("/api/orders", { ...base, phone: "01033334444", paymentMethod: "cod", items: item, code: refCode });
+  ok(o.status === 201, "friend orders with the referral code", JSON.stringify(o.body));
+  const friendOrder = o.body as { orderNumber: string };
+  let fo = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, friendOrder.orderNumber) });
+  ok(fo?.discountAmount === 100 && fo.total === 460 && fo.referrerId === referrer?.id && fo.referralReward === 100, "order saves the discount and who referred it");
+  o = await json("/api/orders", { ...base, phone: "01033334444", paymentMethod: "cod", items: item, code: refCode });
+  ok(o.body?.error?.code === "referral_not_first_order", "the same friend can't use a referral code twice");
+  ok((await balanceOf("01198765432")) === 0, "no credit before the friend's order is delivered");
+  fo = await setStatus(friendOrder.orderNumber, "shipped");
+  fo = await setStatus(friendOrder.orderNumber, "delivered");
+  ok((await balanceOf("01198765432")) === 100 && fo?.referralRewardedAt, "referrer gets 100 credit when the friend's order is delivered");
+  await setStatus(friendOrder.orderNumber, "shipped");
+  await setStatus(friendOrder.orderNumber, "delivered");
+  ok((await balanceOf("01198765432")) === 100, "marking delivered again doesn't pay twice");
+  ok((await get("/ar/account", custCookie)).html.includes("أوردر صاحبك وصل"), "credit history shows the reward");
+
+  rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, useCredit: true }, custCookie);
+  ok(rq.body?.creditAvailable === 100 && rq.body?.creditUsed === 100 && rq.body?.total === 460, "signed-in customer can spend credit at checkout", JSON.stringify(rq.body));
+  rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, useCredit: true });
+  ok(rq.body?.creditUsed === 0, "guests have no credit to spend");
+  o = await json("/api/orders", { ...base, phone: "01198765432", paymentMethod: "cod", items: item, useCredit: true }, custCookie);
+  ok(o.status === 201, "order paid partly with credit", JSON.stringify(o.body));
+  const creditOrder = o.body as { orderNumber: string };
+  const co = await db.query.orders.findFirst({ where: eq(schema.orders.orderNumber, creditOrder.orderNumber) });
+  ok(co?.creditUsed === 100 && co.total === 460 && (await balanceOf("01198765432")) === 0, "credit is taken from the balance");
+  await setStatus(creditOrder.orderNumber, "cancelled");
+  ok((await balanceOf("01198765432")) === 100, "cancelling the order gives the credit back");
+
+  res = await submit("/admin/discounts", { code: "qa10", kind: "percent", value: "10", minSubtotal: "", maxUses: "1", oncePerCustomer: "on", startsAt: "", endsAt: "" }, { cookie: adminCookie, marker: "maxUses" });
+  const dc = await db.query.discountCodes.findFirst({ where: eq(schema.discountCodes.code, "QA10") });
+  ok(dc?.kind === "percent" && dc.value === 10 && dc.maxUses === 1, "admin creates a discount code", `${res.status} ${res.html.slice(0, 200)}`);
+  ok((await get("/admin/discounts", adminCookie)).html.includes("QA10"), "discount code is listed in the admin");
+  rq = await json("/api/cart/quote", { items: item, zoneId: cairo!.id, code: " qa10 " });
+  ok(rq.body?.discount?.amount === 50 && rq.body?.total === 510, "10% code takes 50 off 500", JSON.stringify(rq.body));
+  o = await json("/api/orders", { ...base, phone: "01055556666", paymentMethod: "cod", items: item, code: "QA10" });
+  ok(o.status === 201, "order with a discount code");
+  const codeOrder = o.body as { orderNumber: string };
+  o = await json("/api/orders", { ...base, phone: "01077778888", paymentMethod: "cod", items: item, code: "QA10" });
+  ok(o.body?.error?.code === "code_used_up", "a code with 1 use can't be used a second time");
+  await setStatus(codeOrder.orderNumber, "cancelled");
+  ok((await db.query.discountCodes.findFirst({ where: eq(schema.discountCodes.id, dc!.id) }))?.usedCount === 0, "cancelling frees the code use again");
+
+  await setStatus(friendOrder.orderNumber, "cancelled");
+  ok((await balanceOf("01198765432")) === 0, "if the friend's order is cancelled after delivery, the reward is taken back");
+
+  const refVisit = await fetch(`${BASE}/ar?ref=${refCode.toLowerCase()}`, { redirect: "manual" });
+  ok((refVisit.headers.get("set-cookie") ?? "").includes(`volk_ref=${refCode}`), "a shared link remembers the referral code for checkout");
+
   // 10. Staff-only pages
   ok((await get("/admin/settings")).location?.endsWith("/admin/login"), "settings page is protected");
 }
@@ -176,6 +245,7 @@ main()
   .finally(async () => {
     // clean up: QA customer, QA product and its orders/images, shipping fee
     await db.delete(schema.customers).where(eq(schema.customers.phone, "01198765432")).catch(() => {});
+    await db.delete(schema.discountCodes).where(eq(schema.discountCodes.code, "QA10")).catch(() => {});
     await db.update(schema.shippingZones).set({ fee: null }).catch(() => {});
     await db.update(schema.products).set({ isTest: true }).where(like(schema.products.slug, "qa-test-%")).catch(() => {});
     execFileSync("npx", ["tsx", "scripts/test-data.ts", "clear"], { stdio: "inherit" });

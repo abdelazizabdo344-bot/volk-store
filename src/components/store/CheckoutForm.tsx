@@ -21,6 +21,8 @@ export function CheckoutForm({
   freeShippingOver,
   whatsappNumber,
   customer,
+  credit = 0,
+  initialCode = "",
 }: {
   locale: Locale;
   zones: Zone[];
@@ -28,6 +30,8 @@ export function CheckoutForm({
   freeShippingOver: number | null;
   whatsappNumber: string;
   customer: { name: string; phone: string; email: string } | null;
+  credit?: number;
+  initialCode?: string;
 }) {
   const t = getDict(locale);
   const router = useRouter();
@@ -36,7 +40,11 @@ export function CheckoutForm({
   const [method, setMethod] = useState<Method | null>(methods[0] ?? null);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const { quote } = useCartQuote(lines, zoneId);
+  const [codeInput, setCodeInput] = useState(initialCode);
+  const [code, setCode] = useState(initialCode);
+  const [useCredit, setUseCredit] = useState(credit > 0);
+  const [quotePhone, setQuotePhone] = useState(customer?.phone ?? "");
+  const { quote, loading: quoting } = useCartQuote(lines, zoneId, { code, phone: quotePhone, useCredit });
 
   if (!ready) return <div className="container-x py-24 text-mute">{t.common.loading}</div>;
   if (lines.length === 0)
@@ -52,6 +60,18 @@ export function CheckoutForm({
   const problems = quote?.lines.some((l) => l.problem);
   const subtotal = quote?.subtotal ?? lines.reduce((s, l) => s + l.price * l.quantity, 0);
   const shipping = quote?.shippingFee ?? null;
+  const discount = quote?.discount ?? null;
+  const creditUsed = quote?.creditUsed ?? 0;
+  const total = subtotal - (discount?.amount ?? 0) + (shipping ?? 0) - creditUsed;
+  const codeErrorText = quote?.codeError
+    ? quote.codeError === "code_min_subtotal" && quote.codeMinSubtotal
+      ? t.checkout.codeMin(formatEGP(quote.codeMinSubtotal, locale))
+      : (t.checkout.errors as Record<string, string>)[quote.codeError] ?? t.checkout.errors.code_invalid
+    : null;
+
+  function applyCode() {
+    setCode(codeInput.trim().toUpperCase());
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -87,6 +107,8 @@ export function CheckoutForm({
           zoneId,
           paymentMethod: method,
           locale,
+          code: discount?.code ?? "",
+          useCredit: creditUsed > 0,
           items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
         }),
       });
@@ -96,7 +118,8 @@ export function CheckoutForm({
         const fieldErrs: Errors = {};
         if (code === "validation" && body.error.fields) {
           for (const k of Object.keys(body.error.fields)) fieldErrs[k as keyof Errors] = (t.checkout.errors as Record<string, string>)[body.error.fields[k]] ?? t.checkout.errors.generic;
-        } else fieldErrs.form = (code && (t.checkout.errors as Record<string, string>)[code]) || t.checkout.errors.generic;
+        } else if (code === "code_min_subtotal" && body.error.detail?.minSubtotal) fieldErrs.form = t.checkout.codeMin(formatEGP(body.error.detail.minSubtotal, locale));
+        else fieldErrs.form = (code && (t.checkout.errors as Record<string, string>)[code]) || t.checkout.errors.generic;
         setErrors(fieldErrs);
         setBusy(false);
         return;
@@ -136,7 +159,21 @@ export function CheckoutForm({
           <div className="space-y-12">
             <Section n={1} title={t.checkout.contact}>
               <Field label={t.checkout.fullName} name="fullName" error={errors.fullName} defaultValue={customer?.name} autoComplete="name" />
-              <Field label={t.checkout.phone} name="phone" hint={t.checkout.phoneHint} error={errors.phone} defaultValue={customer?.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" />
+              <Field
+                label={t.checkout.phone}
+                name="phone"
+                hint={t.checkout.phoneHint}
+                error={errors.phone}
+                defaultValue={customer?.phone}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
+                onBlur={(e) => {
+                  const p = normalizeEgPhone(e.currentTarget.value);
+                  if (p) setQuotePhone(p);
+                }}
+              />
               <Field label={t.checkout.email} name="email" error={errors.email} defaultValue={customer?.email} type="email" autoComplete="email" dir="ltr" />
             </Section>
 
@@ -203,21 +240,77 @@ export function CheckoutForm({
                 );
               })}
             </ul>
+            <div className="mt-4 border-t border-line pt-4">
+              <label className="label" htmlFor="f-code">{t.checkout.codeLabel}</label>
+              {discount ? (
+                <div className="flex items-center justify-between gap-3 bg-paper px-3 py-2 text-sm">
+                  <span>
+                    <span className="font-semibold num" dir="ltr">{discount.code}</span>
+                    <span className="text-mute"> · {discount.kind === "referral" ? t.checkout.referralApplied : t.checkout.codeApplied}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="underline text-xs"
+                    onClick={() => {
+                      setCode("");
+                      setCodeInput("");
+                    }}
+                  >
+                    {t.checkout.codeRemove}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    id="f-code"
+                    className="field flex-1 uppercase"
+                    dir="ltr"
+                    autoComplete="off"
+                    value={codeInput}
+                    aria-invalid={!!codeErrorText}
+                    aria-describedby={codeErrorText ? "f-code-err" : undefined}
+                    onChange={(e) => setCodeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        applyCode();
+                      }
+                    }}
+                  />
+                  <button type="button" className="btn border-line hover:border-ink px-4" onClick={applyCode} disabled={!codeInput.trim() || quoting}>
+                    {t.checkout.codeApply}
+                  </button>
+                </div>
+              )}
+              {codeErrorText && code ? <p id="f-code-err" className="text-sm text-danger mt-1" role="alert">{codeErrorText}</p> : null}
+              {credit > 0 ? (
+                <label className="mt-3 flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" checked={useCredit} onChange={(e) => setUseCredit(e.target.checked)} className="size-4 accent-ink" />
+                  <span>{t.checkout.useCredit(formatEGP(credit, locale))}</span>
+                </label>
+              ) : null}
+            </div>
             <dl className="mt-4 space-y-2 text-sm border-t border-line pt-4">
               <div className="flex justify-between"><dt>{t.cart.subtotal}</dt><dd className="num">{formatEGP(subtotal, locale)}</dd></div>
               <div className="flex justify-between">
                 <dt>{t.cart.shipping}</dt>
                 <dd className="num">{shipping === null ? <span className="text-mute">{t.checkout.chooseGovernorate}</span> : shipping === 0 ? t.cart.free : formatEGP(shipping, locale)}</dd>
               </div>
+              {discount ? (
+                <div className="flex justify-between"><dt>{discount.kind === "referral" ? t.checkout.referralDiscount : t.checkout.discount}</dt><dd className="num">−<bdi>{formatEGP(discount.amount, locale)}</bdi></dd></div>
+              ) : null}
+              {creditUsed > 0 ? (
+                <div className="flex justify-between"><dt>{t.checkout.credit}</dt><dd className="num">−<bdi>{formatEGP(creditUsed, locale)}</bdi></dd></div>
+              ) : null}
               <div className="flex justify-between text-lg font-bold pt-2 border-t border-line">
                 <dt>{t.cart.total}</dt>
-                <dd className="num">{formatEGP(subtotal + (shipping ?? 0), locale)}</dd>
+                <dd className="num">{formatEGP(total, locale)}</dd>
               </div>
             </dl>
             {problems ? <p className="mt-4 text-sm text-danger" role="alert">{t.cart.fixProblems} <Link href={`/${locale}/cart`} className="underline">{t.cart.title}</Link></p> : null}
             {errors.form ? <p className="mt-4 text-sm text-danger" role="alert">{errors.form}</p> : null}
             <button className="btn btn-solid w-full mt-6" disabled={busy || problems || !method}>
-              {busy ? t.checkout.placing : `${t.checkout.placeOrder}${shipping !== null ? ` · ${formatEGP(subtotal + shipping, locale)}` : ""}`}
+              {busy ? t.checkout.placing : `${t.checkout.placeOrder}${shipping !== null ? ` · ${formatEGP(total, locale)}` : ""}`}
             </button>
             <p className="mt-3 text-xs text-mute text-center">{t.checkout.secure}</p>
           </aside>

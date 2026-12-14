@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
+import { normalizeEgPhone } from "@/lib/phone";
 import { rateLimit } from "@/lib/rate-limit";
 import { ADMIN_COOKIE, clearSessionCookie, setSessionCookie, signSession } from "@/lib/session";
 import { cleanSizeChart, MEASURES, type SizeChart } from "@/lib/size-chart";
@@ -361,3 +362,106 @@ export async function saveCategory(_: FormState, fd: FormData): Promise<FormStat
   return { ok: true };
 }
 
+
+/* ---------- discounts & referrals ---------- */
+
+const discountSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{3,20}$/, "الكود من ٣ لـ ٢٠ حرف إنجليزي أو رقم أو شَرطة، من غير مسافات"),
+  kind: z.enum(["percent", "fixed"]),
+  value: z.coerce.number().int("القيمة لازم تكون رقم صحيح").positive("اكتب قيمة الخصم"),
+  minSubtotal: z.union([z.literal(""), z.coerce.number().int().positive()]).optional(),
+  maxUses: z.union([z.literal(""), z.coerce.number().int().positive()]).optional(),
+  startsAt: z.string().optional(),
+  endsAt: z.string().optional(),
+});
+
+/** "2026-12-20" from a date input, read as Cairo midnight (start) or end of day (end). */
+function cairoDate(v: string | undefined, endOfDay: boolean) {
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  return new Date(`${v}T${endOfDay ? "23:59:59" : "00:00:00"}+02:00`);
+}
+
+export async function createDiscountCode(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin("owner");
+  const parsed = discountSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "راجع البيانات" };
+  const d = parsed.data;
+  if (d.kind === "percent" && d.value > 90) return { error: "الخصم بالنسبة لازم يكون من ١ لـ ٩٠٪" };
+  const startsAt = cairoDate(d.startsAt, false);
+  const endsAt = cairoDate(d.endsAt, true);
+  if (startsAt && endsAt && endsAt < startsAt) return { error: "تاريخ النهاية قبل تاريخ البداية" };
+  const clashRef = await db.query.customers.findFirst({ where: eq(schema.customers.referralCode, d.code), columns: { id: true } });
+  if (clashRef) return { error: "الكود ده مستخدم ككود إحالة لعميل. اختار كود تاني." };
+  try {
+    await db.insert(schema.discountCodes).values({
+      code: d.code,
+      kind: d.kind,
+      value: d.value,
+      minSubtotal: d.minSubtotal === "" || d.minSubtotal === undefined ? null : d.minSubtotal,
+      maxUses: d.maxUses === "" || d.maxUses === undefined ? null : d.maxUses,
+      oncePerCustomer: fd.get("oncePerCustomer") === "on",
+      startsAt,
+      endsAt,
+    });
+  } catch (e) {
+    if (e instanceof Error && "code" in e && (e as { code?: string }).code === "23505") return { error: "الكود ده موجود قبل كده" };
+    throw e;
+  }
+  revalidatePath("/admin/discounts");
+  return { ok: true };
+}
+
+export async function toggleDiscountCode(fd: FormData) {
+  await requireAdmin("owner");
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id)) return;
+  await db.update(schema.discountCodes).set({ active: sql`not ${schema.discountCodes.active}` }).where(eq(schema.discountCodes.id, id));
+  revalidatePath("/admin/discounts");
+}
+
+export async function saveReferralSettings(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin("owner");
+  const num = (k: string) => {
+    const v = str(fd, k, 7);
+    return v === "" ? null : Number(v);
+  };
+  const friend = num("friendDiscount");
+  const reward = num("referrerReward");
+  const min = num("minSubtotal");
+  if (friend === null || !Number.isInteger(friend) || friend < 0) return { error: "خصم الصاحب لازم يكون رقم صحيح (٠ أو أكتر)" };
+  if (reward === null || !Number.isInteger(reward) || reward < 0) return { error: "رصيد صاحب الكود لازم يكون رقم صحيح (٠ أو أكتر)" };
+  if (min !== null && (!Number.isInteger(min) || min <= 0)) return { error: "الحد الأدنى لازم يكون رقم صحيح أو فاضي" };
+  if (min !== null && friend >= min) return { error: "خصم الصاحب لازم يكون أقل من الحد الأدنى للطلب" };
+  await saveSetting("referral", { enabled: fd.get("enabled") === "on", friendDiscount: friend, referrerReward: reward, minSubtotal: min });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Owner gives or takes store credit by hand (e.g. goodwill after a late delivery). */
+export async function adjustCustomerCredit(_: FormState, fd: FormData): Promise<FormState> {
+  const admin = await requireAdmin("owner");
+  const phone = normalizeEgPhone(str(fd, "phone", 20));
+  const amount = Number(str(fd, "amount", 7));
+  const note = str(fd, "note", 120) || null;
+  if (!phone) return { error: "اكتب رقم موبايل العميل صح" };
+  if (!Number.isInteger(amount) || amount === 0) return { error: "اكتب المبلغ (بالسالب علشان تخصم)" };
+  const c = await db.query.customers.findFirst({ where: eq(schema.customers.phone, phone) });
+  if (!c) return { error: "مفيش عميل عنده حساب بالرقم ده" };
+  const ok = await db.transaction(async (tx) => {
+    const res = await tx
+      .update(schema.customers)
+      .set({ creditBalance: sql`${schema.customers.creditBalance} + ${amount}` })
+      .where(and(eq(schema.customers.id, c.id), sql`${schema.customers.creditBalance} + ${amount} >= 0`))
+      .returning({ id: schema.customers.id });
+    if (!res.length) return false;
+    await tx.insert(schema.creditLedger).values({ customerId: c.id, amount, reason: "admin_adjust", note: note ?? `by ${admin.email}` });
+    return true;
+  });
+  if (!ok) return { error: `رصيد العميل ${c.creditBalance} ج.م بس، مينفعش يقل عن صفر` };
+  revalidatePath("/admin/discounts");
+  return { ok: true };
+}

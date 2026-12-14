@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { newAccessToken, newOrderNumber } from "@/lib/order-number";
 import { normalizeEgPhone } from "@/lib/phone";
 import type { CheckoutInput } from "@/schemas/checkout";
+import { consumeRewards, getCreditBalance, onOrderStatusChange, resolveCode, type AppliedCode, type CodeError } from "./rewards";
 import { getAvailablePaymentMethods, getSettings } from "./settings";
 
 const { orders, orderItems, orderEvents, variants, products, productImages, shippingZones } = schema;
@@ -39,8 +40,10 @@ export type QuoteLine = {
   problem: null | "unavailable" | "insufficient_stock";
 };
 
-/** Prices and stock come from the database only, never from the browser. */
-export async function quoteCart(lines: { variantId: number; quantity: number }[], zoneId?: number | null) {
+export type QuoteOptions = { code?: string | null; phone?: string | null; customerId?: number | null; useCredit?: boolean };
+
+/** Prices, stock, discounts and credit come from the database only, never from the browser. */
+export async function quoteCart(lines: { variantId: number; quantity: number }[], zoneId?: number | null, opts: QuoteOptions = {}) {
   const merged = new Map<number, number>();
   for (const l of lines) merged.set(l.variantId, (merged.get(l.variantId) ?? 0) + l.quantity);
   const ids = [...merged.keys()];
@@ -96,15 +99,49 @@ export async function quoteCart(lines: { variantId: number; quantity: number }[]
     });
   }
   const subtotal = out.filter((l) => !l.problem).reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+
+  // Discount or referral code (one per order), taken off the items only.
+  let applied: AppliedCode | null = null;
+  let codeError: CodeError | null = null;
+  let codeMinSubtotal: number | undefined;
+  if (opts.code && opts.code.trim()) {
+    const r = await resolveCode(opts.code, { subtotal, phone: opts.phone, customerId: opts.customerId });
+    if (r.ok) applied = r.applied;
+    else {
+      codeError = r.error;
+      codeMinSubtotal = r.minSubtotal;
+    }
+  }
+  const discount = applied?.amount ?? 0;
+
   let shippingFee: number | null = null;
   if (zoneId) {
     const zone = await db.query.shippingZones.findFirst({ where: eq(shippingZones.id, zoneId) });
     if (zone && zone.active && zone.fee !== null) {
       const s = await getSettings();
-      shippingFee = s.shipping.freeShippingOver && subtotal >= s.shipping.freeShippingOver ? 0 : zone.fee;
+      // Free shipping is judged on what the customer pays for the items, after the discount.
+      shippingFee = s.shipping.freeShippingOver && subtotal - discount >= s.shipping.freeShippingOver ? 0 : zone.fee;
     }
   }
-  return { lines: out, subtotal, shippingFee, total: shippingFee === null ? null : subtotal + shippingFee };
+
+  // Store credit (signed-in customers only) can cover items and shipping.
+  const creditAvailable = opts.customerId ? await getCreditBalance(opts.customerId) : 0;
+  const beforeCredit = subtotal - discount + (shippingFee ?? 0);
+  const creditUsed = opts.useCredit ? Math.max(0, Math.min(creditAvailable, beforeCredit)) : 0;
+
+  return {
+    lines: out,
+    subtotal,
+    shippingFee,
+    discount: applied ? { kind: applied.kind, code: applied.code, amount: applied.amount } : null,
+    codeError,
+    codeMinSubtotal,
+    creditAvailable,
+    creditUsed,
+    total: shippingFee === null ? null : beforeCredit - creditUsed,
+    /** Not sent to the browser by the quote route */
+    _applied: applied,
+  };
 }
 
 export async function placeOrder(input: CheckoutInput, opts: { customerId?: number | null; isTest?: boolean } = {}) {
@@ -113,10 +150,19 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
   const methods = await getAvailablePaymentMethods();
   if (!methods.includes(input.paymentMethod)) throw new OrderError("payment_method_unavailable");
 
-  const quote = await quoteCart(input.items, input.zoneId);
+  const quote = await quoteCart(input.items, input.zoneId, {
+    code: input.code,
+    phone,
+    customerId: opts.customerId ?? null,
+    useCredit: !!input.useCredit && !!opts.customerId,
+  });
   const bad = quote.lines.filter((l) => l.problem);
   if (bad.length) throw new OrderError("stock", bad.map((b) => ({ variantId: b.variantId, available: b.available })));
   if (quote.shippingFee === null || quote.total === null) throw new OrderError("invalid_zone");
+  // A code the customer typed but that doesn't apply is an error, not a silent full-price order.
+  if (quote.codeError) throw new OrderError(quote.codeError, quote.codeMinSubtotal ? { minSubtotal: quote.codeMinSubtotal } : undefined);
+  if (quote.total === 0 && input.paymentMethod !== "cod") throw new OrderError("nothing_to_pay_online");
+  const applied = quote._applied;
   const zone = (await db.query.shippingZones.findFirst({ where: eq(shippingZones.id, input.zoneId) }))!;
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -150,11 +196,24 @@ export async function placeOrder(input: CheckoutInput, opts: { customerId?: numb
             paymentStatus: input.paymentMethod === "cod" ? "unpaid" : "pending",
             subtotal: quote.subtotal,
             shippingFee: quote.shippingFee!,
+            discountCode: applied?.code ?? null,
+            discountCodeId: applied?.kind === "discount" ? applied.discountCodeId : null,
+            discountAmount: applied?.amount ?? 0,
+            creditUsed: quote.creditUsed,
+            referrerId: applied?.kind === "referral" ? applied.referrerId : null,
+            referralReward: applied?.kind === "referral" ? applied.reward : 0,
             total: quote.total!,
             locale: input.locale,
             isTest: opts.isTest ?? false,
           })
           .returning();
+        try {
+          await consumeRewards(tx, { id: order.id, phone, customerId: order.customerId }, applied, quote.creditUsed);
+        } catch (e) {
+          const code = e instanceof Error ? e.message : "";
+          if (["code_used_up", "referral_not_first_order", "credit_changed"].includes(code)) throw new OrderError(code);
+          throw e;
+        }
         await tx.insert(orderItems).values(
           quote.lines.map((l) => ({
             orderId: order.id,
@@ -211,7 +270,7 @@ export async function getCustomerOrders(customerId: number) {
   });
 }
 
-/** Admin: move an order to a new status. Cancelling puts the stock back once. */
+/** Admin: move an order to a new status. Cancelling puts the stock back once, and returns credit spent on it. */
 export async function updateOrderStatus(orderId: number, status: OrderStatus, actor: string, note?: string) {
   return db.transaction(async (tx) => {
     const [o] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
@@ -224,7 +283,8 @@ export async function updateOrderStatus(orderId: number, status: OrderStatus, ac
         if (it.variantId) await tx.update(variants).set({ stock: sql`${variants.stock} + ${it.quantity}` }).where(eq(variants.id, it.variantId));
       }
     }
-    const [updated] = await tx.update(orders).set({ status, updatedAt: new Date() }).where(eq(orders.id, orderId)).returning();
+    const rewardPatch = await onOrderStatusChange(tx, o, status);
+    const [updated] = await tx.update(orders).set({ ...rewardPatch, status, updatedAt: new Date() }).where(eq(orders.id, orderId)).returning();
     await tx.insert(orderEvents).values({ orderId, status, actor, note: note || null });
     return updated;
   });

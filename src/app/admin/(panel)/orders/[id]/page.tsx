@@ -77,8 +77,20 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
             <dl className="mt-3 text-sm max-w-xs ms-auto space-y-1">
               <div className="flex justify-between"><dt>المنتجات</dt><dd className="num">{formatEGP(o.subtotal, "ar")}</dd></div>
               <div className="flex justify-between"><dt>الشحن</dt><dd className="num">{formatEGP(o.shippingFee, "ar")}</dd></div>
+              {o.discountAmount ? (
+                <div className="flex justify-between"><dt>{o.referrerId ? "خصم كود صاحب" : "كود خصم"} <span className="num" dir="ltr">{o.discountCode}</span></dt><dd className="num">−<bdi>{formatEGP(o.discountAmount, "ar")}</bdi></dd></div>
+              ) : null}
+              {o.creditUsed ? (
+                <div className="flex justify-between"><dt>رصيد العميل</dt><dd className="num">−<bdi>{formatEGP(o.creditUsed, "ar")}</bdi></dd></div>
+              ) : null}
               <div className="flex justify-between font-bold"><dt>الإجمالي</dt><dd className="num">{formatEGP(o.total, "ar")}</dd></div>
             </dl>
+            {o.referrerId ? (
+              <p className="mt-3 text-sm bg-bone p-2">
+                الطلب ده جاي بكود إحالة. صاحب الكود هياخد <span className="num">{formatEGP(o.referralReward, "ar")}</span> رصيد
+                {o.referralRewardedAt ? " (اتضافت خلاص)." : " لما حالة الطلب تبقى «تم التسليم»."}
+              </p>
+            ) : null}
           </section>
           <section>
             <h2 className="eyebrow text-mute">السجل</h2>

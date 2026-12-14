@@ -42,6 +42,22 @@ A second admin with fewer rights: `npm run admin:create -- --email x@example.com
   The adapter follows Paymob's Intention API and HMAC check but has **not been tested against a live Paymob account**.
   Place a real low-value test order after adding the keys.
 
+## Discount codes, store credit and "Bring a friend"
+
+Admin → **الخصومات والإحالات** (owner only).
+
+- **Discount codes** (e.g. `LAUNCH10`): percent or fixed EGP, optional minimum order, total uses, one use per mobile
+  number, start/end dates. Can be paused. One code per order, taken off the items (not shipping).
+- **Bring a friend**: every signed-in customer gets a personal code (`VKXXXXX`) and a share link (`/ar?ref=CODE`) on the
+  account page. The link remembers the code for 30 days and fills it in at checkout. The friend gets a discount on
+  their **first** order (checked by mobile number). When that order is marked *delivered*, the referrer gets store credit.
+  Amounts are set in the admin (default 100 EGP off / 100 EGP credit).
+- **Store credit**: shown on the account page with its history, spent at checkout (items and shipping).
+  Cancelling an order returns the credit spent on it, frees the code use, and takes back a referral reward already paid
+  (as much as the referrer still has). The owner can add or remove credit by hand.
+
+All amounts are worked out on the server; the browser only sends the code.
+
 ## Shipping
 
 Manual for now: in the order page pick the courier and type the tracking number; the customer sees it on
@@ -78,7 +94,8 @@ QA_ADMIN_EMAIL=... QA_ADMIN_PASSWORD=... npm test        # BASE_URL defaults to 
 
 Covers: Arabic/English pages, admin protection and login, adding a product with a photo, search and filters,
 shipping fees, server-side totals, phone validation, sold-out sizes, 5 buyers racing for 3 pieces (no overselling),
-order numbers, order tracking, cancel restoring stock, payment webhook signature check, customer accounts.
+order numbers, order tracking, cancel restoring stock, payment webhook signature check, customer accounts,
+referral codes (first order only, not your own, reward on delivery, reversal on cancel), store credit, discount codes.
 
 ## Later (structure is ready)
 
