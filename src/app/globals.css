@@ -833,3 +833,8 @@ fieldset [role="radiogroup"]>.chip.num{min-height:3.25rem;width:100%}
 @media (prefers-reduced-motion:reduce){.buy-bar{transition:none}}
 .vk-end>a.hidden{display:none}
 @media (min-width:40rem){.vk-end>a.hidden{display:grid}.vk-end>a.hidden[hreflang]{display:block}}
+/* the header sits in a wrapper of its own height, so sticky can't hold it: pin it to the viewport instead */
+header.vk-header{position:fixed!important;top:0;left:0;right:0}
+body{padding-top:60px}
+@media (min-width:64rem){body{padding-top:68px}}
+html{scroll-padding-top:80px}
