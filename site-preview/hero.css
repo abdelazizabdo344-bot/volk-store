@@ -16,8 +16,8 @@
 .vh h1{margin-top:0}
 .vh-lock{position:relative;padding:1.25rem 0 1.5rem;text-align:center;color:#f7f7f5}
 .vh-lock-row{display:flex;align-items:center;justify-content:center;gap:1.25rem;max-width:40rem;margin:0 auto;padding:0 1.25rem}
-.vh-lock-row span{flex:1;height:1px;background:linear-gradient(to var(--vl,right),#f7f7f500,#f7f7f5aa)}
-.vh-lock-row span:last-child{--vl:left}
+.vh-lock-row>span{flex:1;height:1px;background:linear-gradient(to var(--vl,right),#f7f7f500,#f7f7f5aa)}
+.vh-lock-row>span:last-child{--vl:left}
 .vh-lock b{font-family:var(--font-latin,inherit);font-weight:700;letter-spacing:.55em;margin-inline-end:-.55em;font-size:1rem}
 .vh-lock p{margin-top:.4rem;font-size:.68rem;letter-spacing:.5em;margin-inline-end:-.5em;color:#f7f7f5a6}
 /* Phones and tablets: keep the VOLK badge above the headline, like the reference */
