@@ -654,7 +654,7 @@ footer .link-draw:hover,header nav .link-draw:hover{color:var(--accent)}
 header.sticky,header.vk-header{position:sticky;top:0;z-index:40;
   --bg:#F7F5F0;--surface:#F7F5F0;--ink:#0B0B0B;--muted:#5E5B55;--line:#DAD5CC;
   --color-paper:#F7F5F0;--color-ink:#0B0B0B;--color-line:#DAD5CC;--color-mute:#5E5B55;
-  background:rgb(247 245 240/.82)!important;color:#0B0B0B;
+  background:rgb(247 245 240/.92)!important;color:#0B0B0B;
   -webkit-backdrop-filter:saturate(1.2) blur(14px)!important;backdrop-filter:saturate(1.2) blur(14px)!important;
   border-bottom:1px solid rgb(11 11 11/.08)!important}
 .vk-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:60px}
@@ -665,7 +665,7 @@ header.sticky,header.vk-header{position:sticky;top:0;z-index:40;
 .vk-end>a[hreflang]{display:none}
 @media (min-width:40rem){.vk-end>a[hreflang]{display:block;min-width:auto;padding-inline:.5rem}}
 .vk-home{display:grid;place-items:center;padding:.25rem}
-.vk-head{height:34px;width:auto;display:block}
+.vk-head{height:38px;width:auto;display:block}
 @media (min-width:64rem){.vk-head{height:40px}}
 header .link-draw:hover{color:#0B0B0B}
 /* cart count: thin outlined circle, no filled badge */
