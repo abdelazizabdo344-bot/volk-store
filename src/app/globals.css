@@ -488,3 +488,19 @@ svg.volk-metal{filter:drop-shadow(0 1px 0 rgb(0 0 0/.35))}
 .vh-lock b.vk-metal{letter-spacing:.55em}
 /* the big faint VOLK in the footer gets a soft metal look too */
 svg.volk-metal-faint{opacity:.12}
+
+/* Silver headline like the reference */
+.vh h1{background:linear-gradient(180deg,#ffffff 0%,#f6f6f6 40%,#a8a8a8 57%,#ededed 76%,#c9c9c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgb(0 0 0/.85)) drop-shadow(0 0 12px rgb(255 255 255/.10));padding-bottom:.08em}
+.vh-swoosh{filter:drop-shadow(0 0 6px rgb(255 255 255/.35))}
+/* Phones: the hero picture on top, deep black under it */
+@media (max-width:48rem){
+  .vh{background:#070707}
+  .vh-media{inset:0 0 auto 0;background:#070707}
+  .vh-media picture,.vh-media img{height:auto;width:100%;object-fit:initial}
+  .vh-media picture{display:block}
+  .vh-shade{background:linear-gradient(to top,#070707 0%,rgb(7 7 7/.85) 10%,rgb(7 7 7/0) 30%)}
+  .vh>.container-x{padding-top:calc(100vw - 3.5rem)}
+  .vh .hero-enter{text-align:center}
+  .vh-swoosh{margin-inline:auto;width:88%}
+  .vh .hero-enter .flex{justify-content:center}
+}

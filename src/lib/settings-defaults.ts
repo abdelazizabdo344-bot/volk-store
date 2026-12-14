@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     heroVideo: "",
     heroTitleAr: "البس اللي يشبهك",
     heroTitleEn: "Wear what is yours",
-    heroSubtitleAr: "تيشيرتات، هوديز وقمصان رجالي بخطوط نضيفة. مصنوعة للشارع، ومتفصلة على هويتك.",
+    heroSubtitleAr: "تيشيرتات، هوديز وقمصان رجالي بخيوط دقيقة، مصنوعة للشارع، ومصممة على هويتك.",
     heroSubtitleEn: "Men's tees, hoodies and shirts with clean lines. Made for the street, cut for who you are.",
     editorialImages: [],
   },

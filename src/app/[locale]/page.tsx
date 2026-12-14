@@ -21,16 +21,19 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   return (
     <>
       {/* ---------------- HERO ---------------- */}
-      <section className="relative bg-ink text-paper on-dark overflow-hidden min-h-[calc(100svh-4rem)] flex flex-col">
+      <section className="vh relative bg-ink text-paper on-dark overflow-hidden min-h-[calc(100svh-4rem)] flex flex-col">
         {hasMedia ? (
-          <div className="absolute inset-0 bg-ink">
+          <div className="vh-media absolute inset-0 bg-ink">
             {h.heroVideo ? (
               <video className="size-full object-cover" src={h.heroVideo} poster={h.heroImage || undefined} autoPlay muted loop playsInline aria-hidden="true" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={h.heroImage} alt="" className="vh-img w-full h-[74%] lg:h-full object-cover object-[95%_50%] lg:object-center" fetchPriority="high" />
+              <picture>
+                {h.heroImage === "/hero/volk-fabric-hero.webp" ? <source media="(max-width: 48rem)" srcSet="/hero/volk-hero-mobile.webp" /> : null}
+                <img src={h.heroImage} alt="" className="vh-img w-full h-[74%] lg:h-full object-cover object-[95%_50%] lg:object-center" fetchPriority="high" />
+              </picture>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-ink from-30% via-ink/40 via-45% to-transparent lg:from-ink lg:from-0% lg:via-ink/40 lg:via-50%" />
+            <div className="vh-shade absolute inset-0 bg-gradient-to-t from-ink from-30% via-ink/40 via-45% to-transparent lg:from-ink lg:from-0% lg:via-ink/40 lg:via-50%" />
             <div className="absolute inset-0 hidden lg:block bg-gradient-to-r from-ink/90 via-ink/40 via-40% to-transparent to-65%" />
           </div>
         ) : (
