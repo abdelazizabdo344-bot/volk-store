@@ -11,6 +11,7 @@ export function ShareEarnBox({
   ordersForGift,
   shipping,
   hasLink,
+  cashOut,
 }: {
   locale: Locale;
   productId: number;
@@ -20,6 +21,8 @@ export function ShareEarnBox({
   /** null = the brand pays; otherwise the cheapest and dearest governorate fee */
   shipping: { min: number; max: number } | null;
   hasLink: boolean;
+  /** null = cash-out is off; otherwise the minimum to withdraw (null = none) */
+  cashOut: { min: number | null } | null;
 }) {
   const t = getDict(locale).product.shareEarn;
   const range = shipping ? (shipping.min === shipping.max ? formatEGP(shipping.min, locale) : `${formatEGP(shipping.min, locale)} – ${formatEGP(shipping.max, locale)}`) : "";
@@ -28,6 +31,7 @@ export function ShareEarnBox({
       <h2 className="font-bold text-lg">{t.title(name)}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink/80">{t.body(formatEGP(credit, locale), ordersForGift, name)}</p>
       <p className="mt-2 text-sm font-semibold">{shipping ? t.shipCustomer(range) : t.shipBrand}</p>
+      {cashOut ? <p className="mt-2 text-sm">{t.cashOut(cashOut.min !== null ? formatEGP(cashOut.min, locale) : null)}</p> : null}
       <p className="mt-1 text-xs text-mute">{t.noPurchase}</p>
       <Link href={`/${locale}/account?take=${productId}#links`} className="btn btn-solid w-full mt-4">
         {t.cta}
