@@ -157,11 +157,11 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       ) : null}
 
       {/* ---------------- BRAND ---------------- */}
-      <section className="container-x py-24 sm:py-36">
-        <div className="vb" data-reveal>
-          <div className="vb-media">
-            <video className="vb-video" src="/brand/logo-loop.mp4" poster="/brand/logo-loop-poster.webp" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
-          </div>
+      <section className="vbg on-dark">
+        <video className="vbg-v vbg-wide" src="/brand/logo-wide.mp4" poster="/brand/logo-wide-poster.webp" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+        <video className="vbg-v vbg-tall" src="/brand/logo-loop.mp4" poster="/brand/logo-loop-poster.webp" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+        <div className="vbg-shade" />
+        <div className="container-x vbg-in" data-reveal>
           <div className="vb-text">
             <h2 className="display text-[clamp(2.6rem,7vw,6.5rem)]">{t.home.aboutTitle}</h2>
             <div>
