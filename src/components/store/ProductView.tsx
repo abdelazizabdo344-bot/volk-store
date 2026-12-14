@@ -58,10 +58,15 @@ export function ProductView({ locale, product: p, whatsappNumber, cod, url, shar
   const [bar, setBar] = useState(false);
   useEffect(() => {
     const el = buyRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el) return;
+    const update = () => setBar(el.getBoundingClientRect().bottom < 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
   const hasModel = Boolean(p.modelHeight || p.modelSize);
 

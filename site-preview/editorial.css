@@ -256,3 +256,5 @@ header.vk-header{position:fixed!important;top:0;left:0;right:0}
 body{padding-top:60px}
 @media (min-width:64rem){body{padding-top:68px}}
 html{scroll-padding-top:80px}
+/* keep the moving texture of light pages from showing over the footer */
+footer.on-dark{position:relative;z-index:1}
