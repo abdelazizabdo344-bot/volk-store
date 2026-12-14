@@ -802,3 +802,20 @@ main:not(:has(>section.vh))::before{position:fixed;top:-10%;bottom:-10%;opacity:
 @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7%,-6%,0)}}
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate3d(-1.2%,-1%,0)}}
 @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}}
+
+/* =========================================================
+   Product page closer to the reference store
+   ========================================================= */
+/* desktop gallery: even 2-column grid of tall photos */
+@media (min-width:64rem){
+  .hidden.lg\:grid.grid-cols-2>.col-span-2{grid-column:auto;aspect-ratio:3/4}
+  .hidden.lg\:grid.grid-cols-2>.col-span-2:only-child{grid-column:1/-1;aspect-ratio:4/5}
+}
+/* sizes: one row of equal boxes */
+fieldset [role="radiogroup"]:has(>.chip.num){display:grid;grid-template-columns:repeat(auto-fit,minmax(3.25rem,1fr));gap:.5rem}
+fieldset [role="radiogroup"]>.chip.num{min-height:3.25rem;width:100%}
+/* sticky buy bar */
+.buy-bar{position:fixed;inset-inline:0;bottom:0;z-index:35;background:var(--surface);color:var(--ink);border-top:1px solid var(--line);transform:translateY(105%);transition:transform .5s var(--ease-ed);padding-bottom:env(safe-area-inset-bottom)}
+.buy-bar.is-on{transform:none}
+.buy-bar img{border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.buy-bar{transition:none}}
