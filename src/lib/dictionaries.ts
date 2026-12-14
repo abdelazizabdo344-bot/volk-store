@@ -2,6 +2,7 @@ import type { Locale } from "./i18n";
 
 const en = {
   brandLine: "OWN YOUR IDENTITY",
+  heroTagline: "WEAR YOUR STYLE",
   nav: { shop: "Shop", newIn: "New in", search: "Search", account: "Account", wishlist: "Wishlist", cart: "Cart", menu: "Menu", close: "Close", language: "عربي", track: "Track order" },
   home: {
     shopNow: "Shop now",
@@ -217,6 +218,7 @@ export type Dict = typeof en;
 
 const ar: Dict = {
   brandLine: "OWN YOUR IDENTITY",
+  heroTagline: "WEAR YOUR STYLE",
   nav: { shop: "المتجر", newIn: "الجديد", search: "بحث", account: "حسابي", wishlist: "المفضلة", cart: "السلة", menu: "القائمة", close: "إغلاق", language: "English", track: "تتبع الطلب" },
   home: {
     shopNow: "تسوق الآن",

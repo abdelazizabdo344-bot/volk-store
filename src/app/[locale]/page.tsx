@@ -40,8 +40,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         )}
         <div className="relative container-x flex-1 flex flex-col justify-end pb-12 sm:pb-16 pt-24">
           <div className={hasMedia ? "hero-enter max-w-4xl lg:max-w-[min(44rem,52%)] lg:rtl:ms-auto" : "hero-enter max-w-4xl"}>
-            <p className="eyebrow text-paper/60">{t.brandLine}</p>
-            <h1 className={hasMedia ? "display text-[clamp(3rem,11vw,9.5rem)] lg:text-[clamp(3.5rem,6.5vw,7rem)] mt-4" : "display text-[clamp(3rem,11vw,9.5rem)] mt-4"}>{title}</h1>
+            <h1 className={hasMedia ? "display text-[clamp(3rem,11vw,9.5rem)] lg:text-[clamp(3.5rem,6.5vw,7rem)]" : "display text-[clamp(3rem,11vw,9.5rem)]"}>{title}</h1>
+            <HeroSwoosh />
             <p className="mt-6 max-w-xl text-base sm:text-lg text-paper/75 leading-relaxed">{subtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={`/${locale}/shop`} className="btn btn-light min-w-44">
@@ -50,18 +50,9 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             </div>
           </div>
         </div>
-        <div className="relative border-t border-white/10 overflow-hidden py-3" aria-hidden="true">
-          <div className="marquee-track flex w-max gap-10 latin-display text-paper/50 text-sm tracking-[0.2em]">
-            {Array.from({ length: 2 }).map((_, k) => (
-              <div key={k} className="flex gap-10 shrink-0">
-                {Array.from({ length: 8 }).map((__, i) => (
-                  <span key={i} className="flex items-center gap-10">
-                    VOLK <span className="text-paper/25">—</span> OWN YOUR IDENTITY <span className="text-paper/25">/</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+        <div className="vh-lock" aria-hidden="true">
+          <div className="vh-lock-row"><span /><b>VOLK</b><span /></div>
+          <p>{t.heroTagline}</p>
         </div>
       </section>
 
@@ -199,5 +190,21 @@ function ProductGrid({ items, locale }: { items: ProductCardData[]; locale: Loca
         <ProductCard key={p.id} p={p} locale={locale} index={i} />
       ))}
     </div>
+  );
+}
+
+function HeroSwoosh() {
+  return (
+    <svg className="vh-swoosh" viewBox="0 0 420 26" aria-hidden="true">
+      <defs>
+        <linearGradient id="vsw" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset=".18" stopColor="#cfcfcf" />
+          <stop offset=".55" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#8a8a8a" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M2 20C110 6 300 1 418 9C300 7 120 12 2 20Z" fill="url(#vsw)" />
+    </svg>
   );
 }

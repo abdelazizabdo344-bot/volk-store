@@ -469,3 +469,12 @@ html.intro.intro-out .vi { animation: vi-out 0.3s ease-in forwards; }
   from { opacity: 0; }
 }
 
+
+/* Hero lockup: silver swoosh under the headline, VOLK between thin lines at the bottom */
+.vh-swoosh{display:block;width:min(100%,26rem);height:auto;margin-top:.5rem}
+.vh-lock{position:relative;padding:1.25rem 0 1.5rem;text-align:center;color:#f7f7f5}
+.vh-lock-row{display:flex;align-items:center;justify-content:center;gap:1.25rem;max-width:40rem;margin:0 auto;padding:0 1.25rem}
+.vh-lock-row span{flex:1;height:1px;background:linear-gradient(to right,#f7f7f500,#f7f7f5aa)}
+.vh-lock-row span:last-child{background:linear-gradient(to left,#f7f7f500,#f7f7f5aa)}
+.vh-lock b{font-weight:700;letter-spacing:.55em;margin-inline-end:-.55em;font-size:1rem}
+.vh-lock p{margin-top:.4rem;font-size:.68rem;letter-spacing:.5em;margin-inline-end:-.5em;color:#f7f7f5a6}
