@@ -108,3 +108,10 @@
   .vbg .vb-text{max-width:none}
   .vbg-in{padding-block:3rem 3.5rem}
 }
+/* Phone: clip fills the screen width on top, text sits under it on black */
+@media (max-width:47.99rem){
+  .vbg{display:block;min-height:0}
+  .vbg-tall{position:relative;inset:auto;height:132vw;object-position:50% 40%}
+  .vbg-shade{inset:auto 0 0 0;top:0;height:132vw;background:linear-gradient(to top,#040404 0%,rgb(4 4 4/.55) 18%,rgb(4 4 4/0) 34%)}
+  .vbg-in{margin-top:-14vw;padding-block:0 3.5rem}
+}
