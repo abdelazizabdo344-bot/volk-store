@@ -578,3 +578,173 @@ svg.volk-metal-faint{opacity:.12}
   .vbg-shade{inset:auto 0 0 0;top:0;height:132vw;background:linear-gradient(to top,#040404 0%,rgb(4 4 4/.55) 18%,rgb(4 4 4/0) 34%)}
   .vbg-in{margin-top:-14vw;padding-block:0 3.5rem}
 }
+
+/* ===== editorial theme (same file as site-preview/editorial.css) ===== */
+/* ==========================================================
+   VOLK editorial theme: premium monochrome, dark by default.
+   Visual layer only. Loaded after every other stylesheet.
+   ========================================================== */
+:root{
+  --bg:#0B0B0B; --surface:#131313; --surface-2:#1A1A1A;
+  --ink:#F5F3EF; --muted:#8A8A8A; --line:#262626;
+  --accent:#C8A96A; --paper:#F5F3EF;
+  /* the site's own tokens, flipped onto the dark palette */
+  --color-paper:var(--bg);
+  --color-bone:var(--surface);
+  --color-ink:var(--ink);
+  --color-ink-2:#DEDAD2;
+  --color-line:var(--line);
+  --color-mute:var(--muted);
+  --color-white:#F5F3EF;
+  --ease-ed:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark;
+}
+/* light variant, same structure (set data-theme="light" on <html>) */
+:root[data-theme="light"]{
+  --bg:#F1EEE8; --surface:#F7F5F0; --surface-2:#ECE8E0;
+  --ink:#0B0B0B; --muted:#5E5B55; --line:#DAD5CC; --paper:#F7F5F0;
+  --color-ink-2:#1A1A1A; color-scheme:light;
+}
+/* dark blocks (hero, footer, drawers, banner) keep dark ground + light text */
+.on-dark{
+  --color-ink:#0B0B0B; --color-ink-2:#1A1A1A;
+  --color-paper:#F5F3EF; --color-bone:#131313;
+  --color-line:#262626; --color-mute:#8A8A8A;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{line-height:1.6;font-size:16.5px}
+::selection{background:var(--accent);color:#0B0B0B}
+
+/* film grain over the whole page (4%) */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* no rounded boxes, no shadows, no frosted glass */
+[class*="rounded"]:not(.rounded-full),.field,.btn,.chip,input,select,textarea,button{border-radius:2px!important}
+[class*="shadow"]{box-shadow:none!important}
+[class*="backdrop-blur"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* readable secondary text (never below --muted) */
+.text-paper\/30,.text-paper\/40,.text-paper\/50{color:var(--muted)!important}
+
+/* ---------- type ---------- */
+.display{letter-spacing:-.03em;line-height:.98}
+html[lang="ar"] .display{letter-spacing:0;line-height:1.12}
+.eyebrow,.label{letter-spacing:.12em;font-size:.72rem;text-transform:uppercase;color:var(--muted)}
+html[lang="ar"] .eyebrow,html[lang="ar"] .label{letter-spacing:.02em;font-size:.82rem}
+.on-dark .eyebrow{color:var(--muted)}
+
+/* links: champagne accent, used on links only */
+.link-draw{background-image:linear-gradient(var(--accent),var(--accent))}
+main p a,.prose-volk a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+footer .link-draw:hover,header nav .link-draw:hover{color:var(--accent)}
+
+/* ---------- buttons, fields, chips ---------- */
+.btn{min-height:3rem;border-width:1px;letter-spacing:.04em;transition:background-color .6s var(--ease-ed),color .6s var(--ease-ed)}
+.btn-solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-ghost{border-color:var(--line)}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--ink);border-color:var(--ink)}
+.field{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.field::placeholder{color:var(--muted);opacity:1}
+.field:focus{border-color:var(--ink)}
+.chip{border-width:1px;border-color:var(--line);border-radius:0!important}
+:focus-visible{outline-color:var(--accent)}
+
+/* ---------- header: 56 / 64px, see-through at top, solid with hairline on scroll ---------- */
+header.sticky{background:var(--bg)!important;border-bottom:1px solid var(--line)!important;transition:background-color .6s var(--ease-ed),border-color .6s var(--ease-ed)}
+header.sticky.border-transparent{background:transparent!important;border-bottom-color:transparent!important}
+header.sticky>.container-x{height:56px}
+@media (min-width:64rem){header.sticky>.container-x{height:64px}}
+header.sticky a[aria-label="VOLK"] svg,header.sticky a[aria-label="VOLK"] img{max-height:24px;height:20px}
+/* cart count: thin outlined circle, no filled badge */
+header .bump,header button[aria-label*="("] span.rounded-full{background:transparent!important;color:var(--ink)!important;border:1px solid var(--ink);border-radius:999px!important;font-weight:500}
+
+/* ---------- sections: alternate bg / surface, generous space ---------- */
+main>section,main>div>section{border-color:var(--line)}
+.bg-bone{background:var(--surface)!important}
+.bg-white{background:var(--surface)!important}
+[class*="border-line"],.border-line{border-color:var(--line)!important}
+.divide-line>*{border-color:var(--line)!important}
+
+/* ---------- product grid + cards ---------- */
+.grid:has(>article.card){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.75rem;row-gap:2.5rem}
+@media (min-width:64rem){.grid:has(>article.card){grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1rem;row-gap:3.5rem}}
+.card .card-media{aspect-ratio:4/5;background:var(--surface);border:1px solid var(--line)}
+.card .card-media img{transition:transform .6s ease-out,filter .6s ease-out,opacity .5s ease}
+@media (hover:hover){.card:hover .card-media img.primary{transform:scale(1.03);filter:brightness(1.08)}}
+.card a>div.pt-3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15rem .75rem;padding-top:.85rem}
+.card a>div.pt-3>h3{flex:1 1 auto;min-width:0;font-weight:500}
+.card a>div.pt-3>p{margin:0;font-size:.8rem;letter-spacing:.06em}
+.card a>div.pt-3>div{flex-basis:100%}
+.card .rounded-full.size-3{outline:1px solid var(--line)}
+/* wishlist heart: plain, no frosted circle */
+.card .absolute.top-2 button{background:transparent!important}
+
+/* ---------- product page: gallery 60 / info 40, info sticky ---------- */
+@media (min-width:64rem){
+  .container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"]{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"]>:last-child{position:sticky;top:5rem;align-self:start}
+}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+
+/* ---------- drawers / sheets ---------- */
+.drawer{background:var(--surface)!important;color:var(--ink)}
+.drawer li+li,.drawer [class*="divide"]>*{border-color:var(--line)!important}
+.backdrop{background:rgb(0 0 0/.6)!important}
+.size-sheet{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+
+/* free-shipping progress: thin 2px line, accent fill */
+[role="progressbar"]{height:2px!important;background:var(--line)!important;border-radius:0!important}
+[role="progressbar"]>*{background:var(--accent)!important;border-radius:0!important}
+
+/* ---------- footer ---------- */
+footer.on-dark{background:var(--bg)!important;border-top:1px solid var(--line);margin-top:0}
+footer h3,footer .eyebrow{font-variant:small-caps;letter-spacing:.12em;color:var(--muted)}
+/* oversized wordmark: whole word visible, never cut mid-letter */
+footer [aria-hidden="true"].overflow-hidden{overflow:visible}
+footer [aria-hidden="true"].overflow-hidden svg{width:100%;height:auto;max-width:100%}
+
+/* ---------- motion: slow fade-up, 60ms stagger ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js [data-reveal]{transform:translateY(24px);transition:opacity .7s var(--ease-ed),transform .7s var(--ease-ed);transition-delay:calc(var(--i,0)*60ms)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ---------- spacing ---------- */
+@media (min-width:64rem){
+  main>section:not(.vbg):not([class*="vh"]){padding-block:clamp(7.5rem,9vw,10rem)}
+}
+@media (max-width:47.99rem){
+  main>section:not(.vbg):not([class*="vh"]){padding-block:4rem}
+}
+
+/* ---------- shop controls (mobile fixes) ---------- */
+input[type="search"].field{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0}
+.border-y:has(>label>input[type="search"]){border-color:var(--line)!important}
+@media (max-width:47.99rem){
+  .border-y:has(>label>input[type="search"]){display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding-block:.75rem}
+  .border-y:has(>label>input[type="search"])>label:first-child{grid-column:1/-1;min-width:0;width:100%}
+  .border-y:has(>label>input[type="search"])>label:first-child .field{border:1px solid var(--line)!important;background:var(--surface)!important}
+  .border-y:has(>label>input[type="search"])>button,
+  .border-y:has(>label>input[type="search"])>select{width:100%!important;min-height:44px!important;height:44px}
+  /* filters open as a full-screen sheet with the apply/close bar pinned */
+  .drawer.max-w-sm{max-width:none;width:100%}
+}
+/* no empty block under the grid */
+main{min-height:0}
+main .min-h-screen,main [class*="min-h-[60vh]"],main [class*="min-h-[70vh]"]{min-height:0!important}
+
+/* coming-soon tiles: dark surface, hairline, no glow */
+.vc-soon{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)}
+.vc-soon::before{display:none}
+.vc-soon .vc-t{color:var(--muted)!important}
+.vc-badge{border-color:var(--line)!important;background:var(--bg)!important;color:var(--ink)}
+.vc-sw button{border-color:var(--line)!important;background:rgb(11 11 11/.8)!important;color:var(--ink)!important}
+.vc-sw button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+
+/* product page: one solid primary; the secondary is a text link */
+.container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full{border-color:transparent;background:transparent;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full:hover{background:transparent;color:var(--accent);border-color:transparent}

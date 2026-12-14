@@ -162,3 +162,7 @@ main .min-h-screen,main [class*="min-h-[60vh]"],main [class*="min-h-[70vh]"]{min
 .vc-badge{border-color:var(--line)!important;background:var(--bg)!important;color:var(--ink)}
 .vc-sw button{border-color:var(--line)!important;background:rgb(11 11 11/.8)!important;color:var(--ink)!important}
 .vc-sw button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+
+/* product page: one solid primary; the secondary is a text link */
+.container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full{border-color:transparent;background:transparent;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.container-x.grid[class*="lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"] .btn-ghost.w-full:hover{background:transparent;color:var(--accent);border-color:transparent}
