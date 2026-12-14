@@ -843,3 +843,72 @@ footer.on-dark{position:relative;z-index:1}
 /* keep the slow hero zoom inside its own frame */
 .vh-media,.vh-media picture{overflow:hidden}
 @media (min-width:64rem){.vk-start>button.lg\:hidden{display:none}}
+
+/* ==========================================================
+   Day / night switch: the bulb in the header.
+   Day (bulb lit) is the site as designed. Night (bulb off) sets
+   data-theme="dark" on <html> and turns the light parts dark.
+   Same block lives at the end of src/app/globals.css.
+   ========================================================== */
+
+/* ---------- night: light sections take the dark palette ---------- */
+html[data-theme="dark"] .vt,
+html[data-theme="dark"] main>section.bg-bone,
+html[data-theme="dark"] main:not(:has(>section.vh)){
+  --bg:#0B0B0B; --surface:#131313; --surface-2:#1A1A1A;
+  --ink:#F5F3EF; --muted:#8A8A8A; --line:#262626; --paper:#F5F3EF;
+  --color-paper:#0B0B0B; --color-bone:#131313; --color-ink:#F5F3EF; --color-ink-2:#DEDAD2;
+  --color-line:#262626; --color-mute:#8A8A8A; --color-white:#F5F3EF;
+  --vm1:#f4f4f4;--vm2:#bdbdbd;--vm3:#8c8c8c;--vm4:#ececec;--vm5:#9a9a9a;
+  --accent:#C8A96A;
+  color-scheme:dark;
+}
+/* policy pages set their paragraphs in a fixed dark grey */
+html[data-theme="dark"] .prose-volk p{color:rgb(245 243 239/.82)}
+/* share box in the static preview draws its frame inline in black */
+html[data-theme="dark"] [data-share-earn]{border-color:var(--color-ink)!important}
+/* the drifting texture is made for light paper: keep it faint on black */
+html[data-theme="dark"] .vt::before,
+html[data-theme="dark"] main>section.bg-bone::before,
+html[data-theme="dark"] main:not(:has(>section.vh))::before{opacity:.06}
+
+/* ---------- night: header goes dark, silver mark ---------- */
+html[data-theme="dark"] header.vk-header{
+  --bg:#0B0B0B;--surface:#131313;--ink:#F5F3EF;--muted:#8A8A8A;--line:#262626;
+  --color-paper:#0B0B0B;--color-ink:#F5F3EF;--color-line:#262626;--color-mute:#8A8A8A;
+  background:rgb(11 11 11/.9)!important;color:#F5F3EF;
+  border-bottom-color:rgb(245 243 239/.08)!important;
+}
+html[data-theme="dark"] header .link-draw:hover{color:var(--accent)}
+html[data-theme="dark"] header .bump,
+html[data-theme="dark"] header button[aria-label*="("] span.rounded-full{color:#F5F3EF!important;border-color:#F5F3EF}
+.vk-head-night{display:none}
+html[data-theme="dark"] .vk-head-day{display:none}
+html[data-theme="dark"] .vk-head-night{display:block}
+
+/* ---------- the bulb ---------- */
+.vk-bulb{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;background:none;border:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vk-bulb svg{width:1.6rem;height:1.6rem;overflow:visible;transform-origin:50% 0}
+.vk-bulb .b-glass{fill:#F3D27A;fill-opacity:.9;transition:fill-opacity .35s ease}
+.vk-bulb .b-glow{opacity:1;transition:opacity .35s ease}
+.vk-bulb .b-wire{stroke:#7A5A12;transition:stroke .35s ease,opacity .35s ease}
+.vk-bulb .b-ray{opacity:1;transform:none;transform-box:fill-box;transform-origin:center;transition:opacity .3s ease,transform .45s var(--ease-ed,cubic-bezier(.22,1,.36,1))}
+.vk-bulb .b-ray:nth-child(1){transition-delay:.06s}
+.vk-bulb .b-ray:nth-child(2),.vk-bulb .b-ray:nth-child(3){transition-delay:.1s}
+.vk-bulb .b-ray:nth-child(4),.vk-bulb .b-ray:nth-child(5){transition-delay:.14s}
+/* off */
+html[data-theme="dark"] .vk-bulb .b-glass{fill-opacity:0}
+html[data-theme="dark"] .vk-bulb .b-glow{opacity:0}
+html[data-theme="dark"] .vk-bulb .b-wire{stroke:currentColor;opacity:.55}
+html[data-theme="dark"] .vk-bulb .b-ray{opacity:0;transform:scale(.3);transition-delay:0s}
+/* a small swing on every press, a flicker when it lights up */
+@media (prefers-reduced-motion:no-preference){
+  .vk-bulb.is-swing svg{animation:bulb-swing .7s cubic-bezier(.22,1,.36,1)}
+  .vk-bulb.is-flick .b-glass,.vk-bulb.is-flick .b-glow{animation:bulb-flick .5s steps(1,end)}
+}
+@keyframes bulb-swing{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+@keyframes bulb-flick{0%{opacity:.2}15%{opacity:1}30%{opacity:.35}50%{opacity:1}65%{opacity:.6}100%{opacity:1}}
+
+/* ---------- the switch itself: light spreads out from the bulb ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-fade,html.theme-fade :not(.vk-bulb,.vk-bulb *),html.theme-fade :not(.vk-bulb,.vk-bulb *)::before{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}

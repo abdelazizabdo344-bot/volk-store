@@ -8,6 +8,7 @@ import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser, IconArro
 import { getDict } from "@/lib/dictionaries";
 import { formatEGP, type Locale } from "@/lib/i18n";
 import { useStore } from "./StoreProvider";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Cat = { slug: string; nameAr: string; nameEn: string };
 type Hit = { slug: string; name: string; price: number; image: string | null };
@@ -56,7 +57,10 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
           </div>
           <Link href={`/${locale}`} className="vk-home" aria-label="VOLK">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/vk-mark-dark.webp" alt="VOLK" width={160} height={143} className="vk-head" />
+            <img src="/brand/vk-mark-dark.webp" alt="VOLK" width={160} height={143} className="vk-head vk-head-day" />
+            {/* silver mark for the dark header at night */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/vk-mark.webp" alt="" aria-hidden="true" width={160} height={143} className="vk-head vk-head-night" />
           </Link>
           <div className="vk-end">
             <Link
@@ -68,6 +72,7 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
             >
               {t.nav.language}
             </Link>
+            <ThemeToggle label={t.nav.nightMode} />
             <Link href={`/${locale}/account`} className="p-2" aria-label={t.nav.account}>
               <IconUser />
             </Link>

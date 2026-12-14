@@ -3,7 +3,7 @@ import type { Locale } from "./i18n";
 const en = {
   brandLine: "OWN YOUR IDENTITY",
   heroTagline: "WEAR YOUR STYLE",
-  nav: { shop: "Shop", newIn: "New in", search: "Search", account: "Account", wishlist: "Wishlist", cart: "Cart", menu: "Menu", close: "Close", language: "عربي", track: "Track order" },
+  nav: { shop: "Shop", newIn: "New in", search: "Search", account: "Account", wishlist: "Wishlist", cart: "Cart", menu: "Menu", close: "Close", language: "عربي", track: "Track order", nightMode: "Night mode" },
   home: {
     shopNow: "Shop now",
     newArrivals: "New arrivals",
@@ -324,7 +324,7 @@ const arNum = (n: number) => n.toLocaleString("ar-EG");
 const ar: Dict = {
   brandLine: "OWN YOUR IDENTITY",
   heroTagline: "WEAR YOUR STYLE",
-  nav: { shop: "المتجر", newIn: "الجديد", search: "بحث", account: "حسابي", wishlist: "المفضلة", cart: "السلة", menu: "القائمة", close: "إغلاق", language: "English", track: "تتبع الطلب" },
+  nav: { shop: "المتجر", newIn: "الجديد", search: "بحث", account: "حسابي", wishlist: "المفضلة", cart: "السلة", menu: "القائمة", close: "إغلاق", language: "English", track: "تتبع الطلب", nightMode: "الوضع الليلي" },
   home: {
     shopNow: "تسوق الآن",
     newArrivals: "وصل جديد",

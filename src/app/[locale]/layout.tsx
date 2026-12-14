@@ -11,6 +11,7 @@ import { StoreProvider } from "@/components/store/StoreProvider";
 import { dirOf, isLocale } from "@/lib/i18n";
 import { getCategories } from "@/server/catalog";
 import { getSettings } from "@/server/settings";
+import { THEME_BOOT } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
       <body>
         {/* Reveal motion only hides content once we know scripts run, so the page never stays blank. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');" + THEME_BOOT }} />
         <Intro />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[60] bg-ink text-paper px-4 py-2">
           {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}

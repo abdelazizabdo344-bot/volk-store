@@ -62,3 +62,25 @@ export const IconExchange = ({ className = "size-6" }: P) => (
 export const IconRuler = ({ className = "size-5" }: P) => (
   <svg viewBox="0 0 24 24" className={className} {...base}><path d="m3.5 15.5 12-12 5 5-12 12z" /><path d="m7 12 2 2M9.5 9.5l1.5 1.5M12 7l2 2" /></svg>
 );
+/** Light bulb for the day / night switch. Its lit and off looks are set in CSS (.vk-bulb in globals.css). */
+export const IconBulb = ({ className = "" }: P) => (
+  <svg viewBox="0 0 24 24" className={className || undefined} {...base}>
+    <defs>
+      <radialGradient id="vk-bulb-glow">
+        <stop offset="0" stopColor="#F3D27A" stopOpacity=".75" />
+        <stop offset="1" stopColor="#F3D27A" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <circle className="b-glow" cx="12" cy="9" r="10" fill="url(#vk-bulb-glow)" stroke="none" />
+    <g>
+      <path className="b-ray" d="M12 .4V2" />
+      <path className="b-ray" d="m5.6 3 1.2 1.2" />
+      <path className="b-ray" d="m18.4 3-1.2 1.2" />
+      <path className="b-ray" d="M2.8 9.4h1.6" />
+      <path className="b-ray" d="M21.2 9.4h-1.6" />
+    </g>
+    <path className="b-glass" d="M9.6 16.2V15c0-1.1-.7-1.8-1.4-2.5a5.4 5.4 0 1 1 7.6 0c-.7.7-1.4 1.4-1.4 2.5v1.2Z" />
+    <path className="b-wire" strokeWidth={1.2} d="M10.4 16v-2.6l.8-1.6.8 1.2.8-1.2.8 1.6V16" />
+    <path d="M9.6 18.4h4.8M10.4 20.6h3.2" />
+  </svg>
+);
