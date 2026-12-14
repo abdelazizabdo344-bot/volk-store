@@ -538,3 +538,9 @@ svg.volk-metal-faint{opacity:.12}
   .vh-swoosh{margin-inline:auto}
   .vh .hero-enter .flex{justify-content:center}
 }
+@media (min-width:64rem){
+  .vh-media{width:min(52%,60rem)}
+  .vh-media img{object-position:50% 85%}
+  .vh .hero-enter{max-width:min(42rem,46%)}
+  .vh h1{font-size:clamp(3rem,4.4vw,5.25rem)}
+}
