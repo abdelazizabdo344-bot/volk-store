@@ -509,3 +509,32 @@ svg.volk-metal-faint{opacity:.12}
 /* VK brand mark above the VOLK line */
 .vh-vk{display:block;width:4.25rem;height:auto;margin:0 auto .7rem;filter:brightness(1.2) drop-shadow(0 2px 4px rgb(0 0 0/.8)) drop-shadow(0 0 10px rgb(255 255 255/.12))}
 @media (max-width:48rem){.vh-vk{width:4rem}}
+
+/* One hero picture everywhere: the user's own image (one VOLK logo only) */
+@media (max-width:63.99rem){
+  .vh{background:#070707;min-height:0}
+  .vh-media{inset:0 0 auto 0;margin-inline:auto;max-width:40rem;background:#070707}
+  .vh-media picture,.vh-media img{height:auto;width:100%;object-fit:initial}
+  .vh-media picture{display:block}
+  .vh-shade{background:linear-gradient(to top,#070707 0%,rgb(7 7 7/.85) 10%,rgb(7 7 7/0) 30%)}
+  .vh>.container-x{justify-content:flex-start;padding-top:calc(min(100vw,40rem) - 3rem);padding-bottom:2.5rem}
+  .vh .hero-enter{text-align:center;margin-inline:auto}
+  .vh-swoosh{margin-inline:auto;width:88%}
+  .vh .hero-enter .flex{justify-content:center}
+}
+@media (min-width:40rem) and (max-width:63.99rem){
+  .vh-shade{background:linear-gradient(to right,#070707 0%,rgb(7 7 7/0) 14%,rgb(7 7 7/0) 86%,#070707 100%),linear-gradient(to top,#070707 0%,rgb(7 7 7/.85) 10%,rgb(7 7 7/0) 30%)}
+}
+@media (min-width:64rem){
+  .vh{background:#070707}
+  .vh-media{inset:0 0 0 auto;width:min(56%,62rem);background:#070707}
+  .vh-media picture{display:block;height:100%}
+  .vh-media img{height:100%;width:100%;object-fit:cover;object-position:50% 50%}
+  .vh-shade{background:linear-gradient(to right,#070707 0%,rgb(7 7 7/.55) 16%,rgb(7 7 7/0) 40%),linear-gradient(to top,#070707 0%,rgb(7 7 7/0) 22%),linear-gradient(to bottom,#070707 0%,rgb(7 7 7/0) 10%)}
+  .vh>.container-x{justify-content:center;padding-bottom:3rem}
+  .vh .hero-enter{max-width:min(40rem,42%);text-align:center}
+  [dir=rtl] .vh .hero-enter{margin-inline-start:auto;margin-inline-end:0}
+  [dir=ltr] .vh .hero-enter{margin-inline-start:0}
+  .vh-swoosh{margin-inline:auto}
+  .vh .hero-enter .flex{justify-content:center}
+}

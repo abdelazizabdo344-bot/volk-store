@@ -29,8 +29,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <picture>
-                {h.heroImage === "/hero/volk-fabric-hero.webp" ? <source media="(max-width: 48rem)" srcSet="/hero/volk-hero-mobile.webp" /> : null}
-                <img src={h.heroImage} alt="" className="vh-img w-full h-[74%] lg:h-full object-cover object-[95%_50%] lg:object-center" fetchPriority="high" />
+                <img src={h.heroImage === "/hero/volk-fabric-hero.webp" ? "/hero/volk-hero-mobile.webp" : h.heroImage} alt="" className="vh-img w-full h-[74%] lg:h-full object-cover object-[95%_50%] lg:object-center" fetchPriority="high" />
               </picture>
             )}
             <div className="vh-shade absolute inset-0 bg-gradient-to-t from-ink from-30% via-ink/40 via-45% to-transparent lg:from-ink lg:from-0% lg:via-ink/40 lg:via-50%" />
