@@ -505,3 +505,7 @@ svg.volk-metal-faint{opacity:.12}
   .vh-swoosh{margin-inline:auto;width:88%}
   .vh .hero-enter .flex{justify-content:center}
 }
+
+/* VK brand mark above the VOLK line */
+.vh-vk{display:block;width:3.25rem;height:auto;margin:0 auto .6rem;filter:drop-shadow(0 2px 4px rgb(0 0 0/.8)) drop-shadow(0 0 10px rgb(255 255 255/.12))}
+@media (max-width:48rem){.vh-vk{width:3rem}}

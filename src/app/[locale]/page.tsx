@@ -54,6 +54,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
           </div>
         </div>
         <div className="vh-lock" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/vk-mark.webp" alt="" className="vh-vk" width={160} height={143} />
           <div className="vh-lock-row"><span /><b className="vk-metal">VOLK</b><span /></div>
           <p>{t.heroTagline}</p>
         </div>
