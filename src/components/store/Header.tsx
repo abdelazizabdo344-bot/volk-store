@@ -19,18 +19,11 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
   const search = useSearchParams();
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     setMenu(false);
     setSearching(false);
   }, [pathname, search]);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
 
   const other: Locale = locale === "ar" ? "en" : "ar";
   const rest = pathname.replace(/^\/(ar|en)/, "");
@@ -43,25 +36,29 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
       {announcement ? (
         <div className="bg-ink text-paper text-center text-xs sm:text-sm py-2 px-4 on-dark">{announcement}</div>
       ) : null}
-      <header
-        className={`sticky top-0 z-40 bg-paper/95 backdrop-blur border-b transition-colors ${scrolled ? "border-line" : "border-transparent"}`}
-      >
-        <div className="container-x flex h-16 items-center gap-3">
-          <button className="lg:hidden -ms-2 p-2" onClick={() => setMenu(true)} aria-label={t.nav.menu}>
-            <IconMenu />
-          </button>
-          <Link href={`/${locale}`} className="shrink-0" aria-label="VOLK">
-            <Logo className="h-5 w-auto" />
+      <header className="sticky top-0 z-40 vk-header">
+        <div className="container-x vk-bar">
+          <div className="vk-start">
+            <button className="lg:hidden -ms-2 p-2" onClick={() => setMenu(true)} aria-label={t.nav.menu}>
+              <IconMenu />
+            </button>
+            <button className="p-2" onClick={() => setSearching(true)} aria-label={t.nav.search}>
+              <IconSearch />
+            </button>
+            <nav className="hidden lg:flex items-center gap-7 ms-4 text-sm font-semibold" aria-label={t.nav.shop}>
+              <Link href={`/${locale}/shop`} className="link-draw py-1">{t.nav.newIn}</Link>
+              {categories.map((c) => (
+                <Link key={c.slug} href={`/${locale}/shop?category=${c.slug}`} className="link-draw py-1">
+                  {name(c)}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <Link href={`/${locale}`} className="vk-home" aria-label="VOLK">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/vk-mark-dark.webp" alt="VOLK" width={160} height={143} className="vk-head" />
           </Link>
-          <nav className="hidden lg:flex items-center gap-7 ms-10 text-sm font-semibold" aria-label={t.nav.shop}>
-            <Link href={`/${locale}/shop`} className="link-draw py-1">{t.nav.newIn}</Link>
-            {categories.map((c) => (
-              <Link key={c.slug} href={`/${locale}/shop?category=${c.slug}`} className="link-draw py-1">
-                {name(c)}
-              </Link>
-            ))}
-          </nav>
-          <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
+          <div className="vk-end">
             <Link
               href={switchHref}
               onClick={() => (document.cookie = `volk_locale=${other};path=/;max-age=31536000;samesite=lax`)}
@@ -71,10 +68,7 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
             >
               {t.nav.language}
             </Link>
-            <button className="p-2" onClick={() => setSearching(true)} aria-label={t.nav.search}>
-              <IconSearch />
-            </button>
-            <Link href={`/${locale}/account`} className="p-2 hidden sm:block" aria-label={t.nav.account}>
+            <Link href={`/${locale}/account`} className="p-2" aria-label={t.nav.account}>
               <IconUser />
             </Link>
             <Link href={`/${locale}/wishlist`} className="p-2 hidden sm:block" aria-label={t.nav.wishlist}>

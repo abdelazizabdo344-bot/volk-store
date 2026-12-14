@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconCheck, IconClose, IconMinus, IconPlus, IconRuler, IconWhatsApp } from "@/components/Icons";
 import { Monogram } from "@/components/Logo";
 import { getDict } from "@/lib/dictionaries";
@@ -54,6 +54,20 @@ export function ProductView({ locale, product: p, whatsappNumber, cod, url, shar
   const [active, setActive] = useState(0);
   const sizeRef = useRef<HTMLFieldSetElement>(null);
   const guideRef = useRef<HTMLDialogElement>(null);
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el) return;
+    const update = () => setBar(el.getBoundingClientRect().bottom < 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const hasModel = Boolean(p.modelHeight || p.modelSize);
 
   const sizes = p.variants.filter((v) => v.colorKey === color);
@@ -269,7 +283,7 @@ export function ProductView({ locale, product: p, whatsappNumber, cod, url, shar
 
         {error ? <p className="mt-4 text-sm text-danger" role="alert">{error}</p> : null}
 
-        <div className="mt-6 grid gap-3">
+        <div className="mt-6 grid gap-3" ref={buyRef}>
           <button
             type="button"
             className="btn btn-solid w-full"
@@ -322,6 +336,31 @@ export function ProductView({ locale, product: p, whatsappNumber, cod, url, shar
               <Link href={`/${locale}/returns`} className="underline underline-offset-4">{t.footer.returns}</Link>
             </div>
           </Detail>
+        </div>
+      </div>
+
+      {/* sticky buy bar: shows once the main buttons scroll out of view */}
+      <div className={`buy-bar${bar ? " is-on" : ""}`} aria-hidden={!bar}>
+        <div className="container-x flex items-center gap-3 py-3">
+          {gallery[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={gallery[0].url} alt="" className="size-12 object-cover bg-bone shrink-0" loading="lazy" />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold leading-tight line-clamp-1">{name}</p>
+            <p className="text-sm num">{formatEGP(p.price, locale)}</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-solid !min-h-11 shrink-0"
+            tabIndex={bar ? 0 : -1}
+            disabled={allSoldOut}
+            onClick={() => {
+              if (doAdd()) openDrawer();
+            }}
+          >
+            {allSoldOut ? t.product.soldOut : t.product.addToCart}
+          </button>
         </div>
       </div>
 

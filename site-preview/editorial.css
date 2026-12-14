@@ -40,7 +40,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:214748
 /* no rounded boxes, no shadows, no frosted glass */
 [class*="rounded"]:not(.rounded-full),.field,.btn,.chip,input,select,textarea,button{border-radius:2px!important}
 [class*="shadow"]{box-shadow:none!important}
-[class*="backdrop-blur"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[class*="backdrop-blur"]:not(header){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* readable secondary text (never below --muted) */
 .text-paper\/30,.text-paper\/40,.text-paper\/50{color:var(--muted)!important}
@@ -68,14 +68,26 @@ footer .link-draw:hover,header nav .link-draw:hover{color:var(--accent)}
 .chip{border-width:1px;border-color:var(--line);border-radius:0!important}
 :focus-visible{outline-color:var(--accent)}
 
-/* ---------- header: 56 / 64px, see-through at top, solid with hairline on scroll ---------- */
-header.sticky{background:var(--bg)!important;border-bottom:1px solid var(--line)!important;transition:background-color .6s var(--ease-ed),border-color .6s var(--ease-ed)}
-header.sticky.border-transparent{background:transparent!important;border-bottom-color:transparent!important}
-header.sticky>.container-x{height:56px}
-@media (min-width:64rem){header.sticky>.container-x{height:64px}}
-header.sticky a[aria-label="VOLK"] svg,header.sticky a[aria-label="VOLK"] img{max-height:24px;height:20px}
+/* ---------- header: fixed at the top on every page, light frosted bar, VK mark centred ---------- */
+header.sticky,header.vk-header{position:sticky;top:0;z-index:40;
+  --bg:#F7F5F0;--surface:#F7F5F0;--ink:#0B0B0B;--muted:#5E5B55;--line:#DAD5CC;
+  --color-paper:#F7F5F0;--color-ink:#0B0B0B;--color-line:#DAD5CC;--color-mute:#5E5B55;
+  background:rgb(247 245 240/.92)!important;color:#0B0B0B;
+  -webkit-backdrop-filter:saturate(1.2) blur(14px)!important;backdrop-filter:saturate(1.2) blur(14px)!important;
+  border-bottom:1px solid rgb(11 11 11/.08)!important}
+.vk-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:60px}
+@media (min-width:64rem){.vk-bar{height:68px}}
+.vk-start,.vk-end{display:flex;align-items:center;gap:.125rem}
+.vk-end{justify-content:flex-end}
+.vk-start>button,.vk-end>a,.vk-end>button{min-width:44px;min-height:44px;display:grid;place-items:center}
+.vk-end>a[hreflang]{display:none}
+@media (min-width:40rem){.vk-end>a[hreflang]{display:block;min-width:auto;padding-inline:.5rem}}
+.vk-home{display:grid;place-items:center;padding:.25rem}
+.vk-head{height:38px;width:auto;display:block}
+@media (min-width:64rem){.vk-head{height:40px}}
+header .link-draw:hover{color:#0B0B0B}
 /* cart count: thin outlined circle, no filled badge */
-header .bump,header button[aria-label*="("] span.rounded-full{background:transparent!important;color:var(--ink)!important;border:1px solid var(--ink);border-radius:999px!important;font-weight:500}
+header .bump,header button[aria-label*="("] span.rounded-full{background:transparent!important;color:#0B0B0B!important;border:1px solid #0B0B0B;border-radius:999px!important;font-weight:500}
 
 /* ---------- sections: alternate bg / surface, generous space ---------- */
 main>section,main>div>section{border-color:var(--line)}
@@ -220,3 +232,32 @@ main:not(:has(>section.vh))::before{position:fixed;top:-10%;bottom:-10%;opacity:
 @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7%,-6%,0)}}
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate3d(-1.2%,-1%,0)}}
 @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}}
+
+/* =========================================================
+   Product page closer to the reference store
+   ========================================================= */
+/* desktop gallery: even 2-column grid of tall photos */
+@media (min-width:64rem){
+  .hidden.lg\:grid.grid-cols-2>.col-span-2{grid-column:auto;aspect-ratio:3/4}
+  .hidden.lg\:grid.grid-cols-2>.col-span-2:only-child{grid-column:1/-1;aspect-ratio:4/5}
+}
+/* sizes: one row of equal boxes */
+fieldset [role="radiogroup"]:has(>.chip.num){display:grid;grid-template-columns:repeat(auto-fit,minmax(3.25rem,1fr));gap:.5rem}
+fieldset [role="radiogroup"]>.chip.num{min-height:3.25rem;width:100%}
+/* sticky buy bar */
+.buy-bar{position:fixed;inset-inline:0;bottom:0;z-index:35;background:var(--surface);color:var(--ink);border-top:1px solid var(--line);transform:translateY(105%);transition:transform .5s var(--ease-ed);padding-bottom:env(safe-area-inset-bottom)}
+.buy-bar.is-on{transform:none}
+.buy-bar img{border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.buy-bar{transition:none}}
+.vk-end>a.hidden{display:none}
+@media (min-width:40rem){.vk-end>a.hidden{display:grid}.vk-end>a.hidden[hreflang]{display:block}}
+/* the header sits in a wrapper of its own height, so sticky can't hold it: pin it to the viewport instead */
+header.vk-header{position:fixed!important;top:0;left:0;right:0}
+body{padding-top:60px}
+@media (min-width:64rem){body{padding-top:68px}}
+html{scroll-padding-top:80px}
+/* keep the moving texture of light pages from showing over the footer */
+footer.on-dark{position:relative;z-index:1}
+/* keep the slow hero zoom inside its own frame */
+.vh-media,.vh-media picture{overflow:hidden}
+@media (min-width:64rem){.vk-start>button.lg\:hidden{display:none}}
