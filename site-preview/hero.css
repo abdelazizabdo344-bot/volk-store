@@ -36,7 +36,8 @@
   .vh-media picture,.vh-media img{height:auto;width:100%;object-fit:initial}
   .vh-media picture{display:block}
   .vh-shade{background:linear-gradient(to top,#070707 0%,rgb(7 7 7/.85) 10%,rgb(7 7 7/0) 30%)}
-  .vh>.container-x{padding-top:calc(100vw - 5.5rem)}
+  .vh{min-height:0}
+  .vh>.container-x{justify-content:flex-start;padding-top:calc(100vw - 3rem);padding-bottom:2.5rem}
   .vh h1{text-align:center}
   .vh .hero-enter{text-align:center}
   .vh-swoosh{margin-inline:auto;width:88%}
