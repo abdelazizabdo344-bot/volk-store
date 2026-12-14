@@ -53,6 +53,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         ordersForGift={pr.ordersForGift!}
         shipping={pr.giftShippingPayer === "brand" ? null : { min: Math.min(...fees), max: Math.max(...fees) }}
         hasLink={hasLink}
+        cashOut={settings.productReferral.creditCashable ? { min: settings.productReferral.minWithdrawal } : null}
       />
     );
   }
