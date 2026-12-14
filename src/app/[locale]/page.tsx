@@ -158,13 +158,18 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
 
       {/* ---------------- BRAND ---------------- */}
       <section className="container-x py-24 sm:py-36">
-        <div className="grid md:grid-cols-[1.3fr_1fr] gap-10 md:gap-20 items-end" data-reveal>
-          <h2 className="display text-[clamp(2.6rem,7vw,6.5rem)]">{t.home.aboutTitle}</h2>
-          <div>
-            <p className="text-lg leading-relaxed text-ink/80"><Metal text={t.home.aboutBody} /></p>
-            <Link href={`/${locale}/about`} className="mt-6 inline-flex items-center gap-2 font-semibold link-draw">
-              <Metal text={t.home.aboutLink} /> <IconArrow />
-            </Link>
+        <div className="vb" data-reveal>
+          <div className="vb-media">
+            <video className="vb-video" src="/brand/logo-loop.mp4" poster="/brand/logo-loop-poster.webp" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+          </div>
+          <div className="vb-text">
+            <h2 className="display text-[clamp(2.6rem,7vw,6.5rem)]">{t.home.aboutTitle}</h2>
+            <div>
+              <p className="text-lg leading-relaxed text-ink/80"><Metal text={t.home.aboutBody} /></p>
+              <Link href={`/${locale}/about`} className="mt-6 inline-flex items-center gap-2 font-semibold link-draw">
+                <Metal text={t.home.aboutLink} /> <IconArrow />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

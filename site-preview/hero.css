@@ -81,3 +81,10 @@
   .vh .hero-enter{max-width:min(42rem,46%)}
   .vh h1{font-size:clamp(3rem,4.4vw,5.25rem)}
 }
+
+/* Brand section: looping logo clip beside "made for the street" */
+.vb{display:grid;gap:2.5rem;align-items:center}
+@media (min-width:48rem){.vb{grid-template-columns:minmax(0,21rem) 1fr;gap:4.5rem}}
+.vb-media{aspect-ratio:4/5;background:#070707;overflow:hidden;width:100%;max-width:21rem;margin-inline:auto}
+.vb-video{width:100%;height:100%;object-fit:cover;display:block}
+.vb-text p{margin-top:1.5rem}
