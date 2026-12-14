@@ -358,7 +358,81 @@ export async function getMyLinks(customerId: number) {
         giftShippingByBrand: p?.giftShippingPayer === "brand",
         giftsLeft: p?.maxGifts === null || p?.maxGifts === undefined ? null : Math.max(0, p.maxGifts - link.giftsTaken),
         returnWindowDays: prog?.globals.returnWindowDays ?? null,
+        withdrawals: await db.select().from(schema.withdrawals).where(eq(schema.withdrawals.referralLinkId, link.id)).orderBy(desc(schema.withdrawals.createdAt)).limit(5),
       };
     }),
   );
+}
+
+/* ---------- cash-out (wallet / InstaPay), only when the owner allows it ---------- */
+
+export type WithdrawError = "off" | "no_balance" | "below_min" | "pending_exists" | "bad_account" | "not_yours";
+
+/** Wallet = Egyptian mobile. InstaPay = an address like name@instapay, or the mobile linked to it. */
+export function cleanPayoutAccount(method: string, raw: string): string | null {
+  const v = raw.trim().toLowerCase().replace(/\s+/g, "");
+  const mobile = v.replace(/^\+?20/, "0");
+  const isMobile = /^01[0125]\d{8}$/.test(mobile);
+  if (method === "wallet") return isMobile ? mobile : null;
+  if (method === "instapay") return isMobile ? mobile : /^[a-z0-9._-]{2,40}@instapay$/.test(v) ? v : null;
+  return null;
+}
+
+/**
+ * Cash out the whole credit on one link. Like spending it, this starts the count again, so credit and gift
+ * are never both paid. The money is sent by the owner by hand; until then the request is "pending".
+ */
+export async function requestWithdrawal(customerId: number, linkId: number, method: string, rawAccount: string): Promise<{ ok: true; amount: number } | { ok: false; error: WithdrawError }> {
+  const g = (await getSettings()).productReferral;
+  if (!g.creditCashable) return { ok: false, error: "off" };
+  const account = cleanPayoutAccount(method, rawAccount);
+  if (!account) return { ok: false, error: "bad_account" };
+  return db.transaction(async (tx) => {
+    const [l] = await tx.select().from(referralLinks).where(eq(referralLinks.id, linkId)).for("update");
+    if (!l || l.customerId !== customerId) return { ok: false as const, error: "not_yours" as const };
+    const [open] = await tx.select({ id: schema.withdrawals.id }).from(schema.withdrawals).where(and(eq(schema.withdrawals.referralLinkId, l.id), eq(schema.withdrawals.status, "pending")));
+    if (open) return { ok: false as const, error: "pending_exists" as const };
+    const balance = await linkBalance(tx, l.id);
+    if (balance <= 0) return { ok: false as const, error: "no_balance" as const };
+    if (g.minWithdrawal !== null && balance < g.minWithdrawal) return { ok: false as const, error: "below_min" as const };
+    const [w] = await tx.insert(schema.withdrawals).values({ customerId, referralLinkId: l.id, amount: balance, method, account, progressUsed: l.progress }).returning();
+    await tx.insert(creditLedger).values({ customerId, amount: -balance, reason: "withdrawal", productId: l.productId, referralLinkId: l.id, note: `#${w.id}` });
+    await tx.update(referralLinks).set({ progress: 0 }).where(eq(referralLinks.id, l.id));
+    return { ok: true as const, amount: balance };
+  });
+}
+
+export async function markWithdrawalPaid(id: number, reference: string | null, actor: string) {
+  const res = await db
+    .update(schema.withdrawals)
+    .set({ status: "paid", reference, note: actor, decidedAt: new Date() })
+    .where(and(eq(schema.withdrawals.id, id), eq(schema.withdrawals.status, "pending")))
+    .returning({ id: schema.withdrawals.id });
+  if (!res.length) throw new Error("not_pending");
+}
+
+/** Rejected: the credit and the count go back to the link. */
+export async function rejectWithdrawal(id: number, actor: string) {
+  await db.transaction(async (tx) => {
+    const [w] = await tx.select().from(schema.withdrawals).where(eq(schema.withdrawals.id, id)).for("update");
+    if (!w || w.status !== "pending") throw new Error("not_pending");
+    await tx.update(schema.withdrawals).set({ status: "rejected", note: actor, decidedAt: new Date() }).where(eq(schema.withdrawals.id, id));
+    if (w.referralLinkId) {
+      const [l] = await tx.select().from(referralLinks).where(eq(referralLinks.id, w.referralLinkId)).for("update");
+      if (l) {
+        await tx.insert(creditLedger).values({ customerId: w.customerId, amount: w.amount, reason: "withdrawal_refund", productId: l.productId, referralLinkId: l.id, note: `#${w.id}` });
+        await tx.update(referralLinks).set({ progress: sql`${referralLinks.progress} + ${w.progressUsed}` }).where(eq(referralLinks.id, l.id));
+      }
+    }
+  });
+}
+
+export async function getWithdrawals(status: "pending" | "all" = "pending") {
+  const q = db
+    .select({ w: schema.withdrawals, name: customers.name, phone: customers.phone, product: products.nameAr })
+    .from(schema.withdrawals)
+    .innerJoin(customers, eq(customers.id, schema.withdrawals.customerId))
+    .leftJoin(referralLinks, eq(referralLinks.id, schema.withdrawals.referralLinkId))
+    .leftJoin(products, eq(products.id, referralLinks.productId));
+  return (status === "pending" ? q.where(eq(schema.withdrawals.status, "pending")) : q).orderBy(desc(schema.withdrawals.createdAt)).limit(100);
 }

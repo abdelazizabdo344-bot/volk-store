@@ -40,7 +40,10 @@ export const creditReason = pgEnum("credit_reason", [
   "link_spend_refund",
   "gift_redeem",
   "gift_restore",
+  "withdrawal",
+  "withdrawal_refund",
 ]);
+export const withdrawalStatus = pgEnum("withdrawal_status", ["pending", "paid", "rejected"]);
 export const linkStatus = pgEnum("link_status", ["active", "paused"]);
 /** Where an order stands for the owner of the link it came from. */
 export const referralState = pgEnum("referral_state", ["pending", "credited", "rejected", "void"]);
@@ -187,6 +190,31 @@ export const referralPrograms = pgTable("referral_programs", {
   paymentFee: integer("payment_fee"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** A customer asks to cash out the credit on one product link. The owner sends it by hand (wallet or InstaPay). */
+export const withdrawals = pgTable(
+  "withdrawals",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    referralLinkId: integer("referral_link_id").references(() => referralLinks.id, { onDelete: "set null" }),
+    amount: integer("amount").notNull(),
+    /** "wallet" (mobile wallet number) or "instapay" (InstaPay address or mobile) */
+    method: text("method").notNull(),
+    account: text("account").notNull(),
+    status: withdrawalStatus("status").notNull().default("pending"),
+    /** Progress the withdrawal used up, given back if it is rejected */
+    progressUsed: integer("progress_used").notNull().default(0),
+    /** Transfer reference the owner types when paying */
+    reference: text("reference"),
+    note: text("note"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("withdrawals_status_idx").on(t.status, t.createdAt), check("withdrawals_amount_positive", sql`${t.amount} > 0`)],
+);
 
 /** One personal link per customer per product: /product/<slug>?r=<code> */
 export const referralLinks = pgTable(

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForms } from "@/components/store/AuthForms";
+import { CashOutForm } from "@/components/store/CashOutForm";
 import { LinkShare } from "@/components/store/LinkShare";
 import { getDict } from "@/lib/dictionaries";
 import { formatDate, formatEGP, type Locale } from "@/lib/i18n";
@@ -9,6 +10,7 @@ import { getCustomer } from "@/server/auth";
 import { getCustomerOrders } from "@/server/orders";
 import { ensureLink, getMyLinks, getProgram } from "@/server/product-referrals";
 import { getRewardsSummary } from "@/server/rewards";
+import { getSettings } from "@/server/settings";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -29,7 +31,9 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   }
   // "Get your link" from a product page lands here: make the link if that product's program is live.
   if (takeId && (await getProgram(takeId))?.live) await ensureLink(me.id, takeId);
-  const [orders, rewards, links] = await Promise.all([getCustomerOrders(me.id), getRewardsSummary(me.id), getMyLinks(me.id)]);
+  const [orders, rewards, links, settings] = await Promise.all([getCustomerOrders(me.id), getRewardsSummary(me.id), getMyLinks(me.id), getSettings()]);
+  const cash = settings.productReferral;
+  const C = t.account.cashOut;
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   const L = t.account.links;
   return (
@@ -89,6 +93,18 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                       ) : null}
                     </>
                   )}
+                  {x.withdrawals[0] ? (
+                    <p className="mt-3 text-sm" data-withdrawal={x.withdrawals[0].status}>
+                      {C[x.withdrawals[0].status](formatEGP(x.withdrawals[0].amount, locale))}
+                    </p>
+                  ) : null}
+                  {cash.creditCashable && x.balance > 0 && x.withdrawals[0]?.status !== "pending" ? (
+                    cash.minWithdrawal !== null && x.balance < cash.minWithdrawal ? (
+                      <p className="mt-3 text-xs text-mute">{C.min(formatEGP(cash.minWithdrawal, locale))}</p>
+                    ) : (
+                      <CashOutForm locale={locale} linkId={x.link.id} balance={x.balance} />
+                    )
+                  ) : null}
                 </article>
               );
             })}

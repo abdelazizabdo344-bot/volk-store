@@ -70,7 +70,11 @@ Admin → **شارك واكسب** (owner only). Spec: the "مواصفات نظا
 - **Every number is the owner's** (cost, packaging, shipping, returns, payment fee, credit per order, orders for the
   gift, windows, cap). Nothing has a default. A program can't be switched on until all are filled and the built-in
   calculator agrees: credit per order < net per order, orders for the gift ≥ what covers it, credit × orders ≤ price
-  and ≤ the cap. Credit can't be turned into cash.
+  and ≤ the cap.
+- **Cash-out** (off by default): the owner can let customers cash out the credit on a link to a mobile wallet or
+  InstaPay, with an optional minimum. The request takes the whole credit on that link and starts the count again;
+  the owner sends the money by hand, then marks it sent (with the transfer number) or rejects it (credit and count
+  come back). Nothing is sent automatically.
 - Notifications are manual for now: the review list has a ready WhatsApp message (free `wa.me` link).
 - Old account-wide friend codes (`VK…`) from the previous version no longer give a discount.
 
@@ -114,7 +118,8 @@ Covers: Arabic/English pages, admin protection and login, adding a product with 
 shipping fees, server-side totals, phone validation, sold-out sizes, 5 buyers racing for 3 pieces (no overselling),
 order numbers, order tracking, cancel restoring stock, payment webhook signature check, customer accounts,
 store credit, discount codes, and share-and-earn: calculator checks, link attribution rules (own link, repeat number,
-same address, window, paused link), review after the return window, spending credit, gifts, cancel and return reversals.
+same address, window, paused link), review after the return window, spending credit, gifts, cancel and return reversals,
+cash-out to wallet/InstaPay (off by default, minimum, bad numbers, reject gives back, mark sent).
 
 ## Later (structure is ready)
 

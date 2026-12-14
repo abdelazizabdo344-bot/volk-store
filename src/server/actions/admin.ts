@@ -465,8 +465,10 @@ export async function saveReferralGlobals(_: FormState, fd: FormData): Promise<F
   const creditCap = optInt(fd, "creditCap", 1, 1_000_000);
   if (referralWindowDays === "bad") return { error: "نافذة الإحالة لازم تكون عدد أيام من ١ لـ ٤٠٠" };
   if (returnWindowDays === "bad") return { error: "مدة الاسترجاع لازم تكون عدد أيام صحيح" };
+  const minWithdrawal = optInt(fd, "minWithdrawal", 1, 1_000_000);
   if (creditCap === "bad") return { error: "سقف الرصيد لازم يكون رقم صحيح أو فاضي" };
-  await saveSetting("productReferral", { referralWindowDays, returnWindowDays, creditCap, creditCashable: false });
+  if (minWithdrawal === "bad") return { error: "أقل مبلغ للسحب لازم يكون رقم صحيح أو فاضي" };
+  await saveSetting("productReferral", { referralWindowDays, returnWindowDays, creditCap, creditCashable: fd.get("creditCashable") === "on", minWithdrawal });
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -548,5 +550,20 @@ export async function toggleReferralLink(fd: FormData) {
   if (!Number.isInteger(id)) return;
   const { setLinkStatus } = await import("@/server/product-referrals");
   await setLinkStatus(id, status);
+  revalidatePath("/admin/referrals");
+}
+
+export async function decideWithdrawal(fd: FormData) {
+  const admin = await requireAdmin("owner");
+  const id = Number(fd.get("withdrawalId"));
+  const decision = fd.get("decision");
+  if (!Number.isInteger(id)) return;
+  const { markWithdrawalPaid, rejectWithdrawal } = await import("@/server/product-referrals");
+  try {
+    if (decision === "paid") await markWithdrawalPaid(id, str(fd, "reference", 80) || null, admin.email);
+    else if (decision === "reject") await rejectWithdrawal(id, admin.email);
+  } catch (e) {
+    if (!(e instanceof Error && e.message === "not_pending")) throw e;
+  }
   revalidatePath("/admin/referrals");
 }

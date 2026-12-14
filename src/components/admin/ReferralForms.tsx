@@ -14,7 +14,15 @@ export function ReferralGlobalsForm({ g }: { g: StoreSettings["productReferral"]
       <AField label="نافذة الإحالة (أيام)" name="referralWindowDays" type="number" min={1} max={400} defaultValue={g.referralWindowDays ?? ""} dir="ltr" hint="اللينك بيفضل متسجل في متصفح المشتري المدة دي" />
       <AField label="مدة الاسترجاع (أيام)" name="returnWindowDays" type="number" min={0} defaultValue={g.returnWindowDays ?? ""} dir="ltr" hint="من يوم التسليم. بعدها الطلب يدخل قايمة المراجعة" />
       <AField label="سقف الرصيد على المنتج (ج.م)" name="creditCap" type="number" min={1} defaultValue={g.creditCap ?? ""} dir="ltr" hint="فاضي = من غير سقف" />
-      <p className="sm:col-span-3 text-sm text-mute">الرصيد مش بيتحول كاش ولا بيتنقل لحساب تاني في النسخة دي.</p>
+      <label className="sm:col-span-2 flex items-start gap-3 self-center">
+        <input type="checkbox" name="creditCashable" defaultChecked={g.creditCashable} className="size-4 accent-ink mt-1" />
+        <span>
+          <span className="font-semibold">العميل يقدر يسحب رصيده كاش (محفظة أو إنستاباي)</span>
+          <span className="block text-xs text-mute">التحويل بيتم يدوي منك. السحب بيرجّع عداد العميل على المنتج من الأول. خد بالك إن الرصيد كده بقى فلوس حقيقية مش خصم.</span>
+        </span>
+      </label>
+      <AField label="أقل مبلغ للسحب (ج.م)" name="minWithdrawal" type="number" min={1} defaultValue={g.minWithdrawal ?? ""} dir="ltr" hint="فاضي = من غير حد أدنى" />
+      <p className="sm:col-span-3 text-sm text-mute">الرصيد مش بيتنقل لحساب تاني.</p>
       <div className="sm:col-span-3 flex items-center gap-4"><SaveButton /><FormMessage state={state} /></div>
     </form>
   );

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ReferralGlobalsForm, ReferralProgramForm } from "@/components/admin/ReferralForms";
 import { db, schema } from "@/lib/db";
 import { formatDate, formatEGP } from "@/lib/i18n";
-import { reviewReferral, toggleReferralLink } from "@/server/actions/admin";
+import { decideWithdrawal, reviewReferral, toggleReferralLink } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/auth";
-import { getPendingAttributions, getProgram, getReviewQueue } from "@/server/product-referrals";
+import { getPendingAttributions, getProgram, getReviewQueue, getWithdrawals } from "@/server/product-referrals";
 import { getSettings } from "@/server/settings";
 
 export const metadata = { title: "شارك واكسب" };
@@ -26,7 +26,7 @@ function Card({ title, note, children, id }: { title: string; note?: string; chi
 export default async function ReferralsAdmin({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
   await requireAdmin("owner");
   const sp = await searchParams;
-  const [s, products, queue, pending, links] = await Promise.all([
+  const [s, products, queue, pending, links, cashOuts] = await Promise.all([
     getSettings(),
     db.select().from(schema.products).where(sql`${schema.products.status} <> 'archived'`).orderBy(asc(schema.products.createdAt)),
     getReviewQueue(),
@@ -50,6 +50,7 @@ export default async function ReferralsAdmin({ searchParams }: { searchParams: P
       .innerJoin(schema.products, eq(schema.products.id, schema.referralLinks.productId))
       .orderBy(desc(schema.referralLinks.createdAt))
       .limit(100),
+    getWithdrawals("pending"),
   ]);
   const g = s.productReferral;
   const withProgram = await db.select({ id: schema.referralPrograms.productId }).from(schema.referralPrograms);
@@ -103,6 +104,43 @@ export default async function ReferralsAdmin({ searchParams }: { searchParams: P
           </ul>
         )}
       </Card>
+
+      {g.creditCashable || cashOuts.length ? (
+        <Card id="cash-outs" title={`طلبات سحب الرصيد (${cashOuts.length})`} note="حوّل المبلغ من محفظتك أو إنستاباي، وبعدين دوس «اتحوّل». لو رفضت، الرصيد والعداد بيرجعوا للعميل.">
+          {cashOuts.length === 0 ? (
+            <p className="text-sm text-mute">مفيش طلبات.</p>
+          ) : (
+            <ul className="divide-y divide-line border-y border-line text-sm">
+              {cashOuts.map(({ w, name, phone, product }) => (
+                <li key={w.id} className="py-4 space-y-2" data-cash-out-row={w.id}>
+                  <p>
+                    <span className="font-semibold">{name}</span> <span className="num" dir="ltr">{phone}</span> · {product ?? "—"} · <span className="font-bold num">{formatEGP(w.amount, "ar")}</span>
+                  </p>
+                  <p>
+                    {w.method === "wallet" ? "محفظة" : "إنستاباي"}: <span className="num font-semibold" dir="ltr">{w.account}</span> · <span className="text-mute">{formatDate(w.createdAt, "ar")}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2 items-end">
+                    <form action={decideWithdrawal} className="flex gap-2 items-end">
+                      <input type="hidden" name="withdrawalId" value={w.id} />
+                      <input type="hidden" name="decision" value="paid" />
+                      <input name="reference" placeholder="رقم العملية (اختياري)" className="field w-48" dir="ltr" />
+                      <button className="btn btn-solid">اتحوّل</button>
+                    </form>
+                    <form action={decideWithdrawal}>
+                      <input type="hidden" name="withdrawalId" value={w.id} />
+                      <input type="hidden" name="decision" value="reject" />
+                      <button className="btn btn-ghost">ارفض</button>
+                    </form>
+                    <a className="btn border-line hover:border-ink" target="_blank" rel="noopener noreferrer" href={`https://wa.me/2${phone}?text=${encodeURIComponent(`أهلاً ${name.split(" ")[0]}، حوّلنالك ${w.amount} جنيه على ${w.method === "wallet" ? "المحفظة" : "إنستاباي"} ${w.account}. شكرًا إنك بتشارك VOLK.`)}`}>
+                      رسالة واتساب جاهزة
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ) : null}
 
       <Card title="الإعدادات العامة" note="لكل المنتجات.">
         <ReferralGlobalsForm g={g} />
