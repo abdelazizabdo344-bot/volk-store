@@ -842,3 +842,4 @@ html{scroll-padding-top:80px}
 footer.on-dark{position:relative;z-index:1}
 /* keep the slow hero zoom inside its own frame */
 .vh-media,.vh-media picture{overflow:hidden}
+@media (min-width:64rem){.vk-start>button.lg\:hidden{display:none}}
