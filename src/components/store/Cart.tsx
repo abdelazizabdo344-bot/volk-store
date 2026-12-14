@@ -14,11 +14,24 @@ export type ServerQuoteLine = {
   problem: null | "unavailable" | "insufficient_stock";
 };
 
-/** Re-checks the cart with the server: live prices and stock, never the browser's copy. */
-export function useCartQuote(lines: CartLine[], zoneId?: number | null) {
-  const [quote, setQuote] = useState<{ lines: ServerQuoteLine[]; subtotal: number; shippingFee: number | null; total: number | null } | null>(null);
+export type ServerQuote = {
+  lines: ServerQuoteLine[];
+  subtotal: number;
+  shippingFee: number | null;
+  total: number | null;
+  discount?: { kind: "discount" | "referral"; code: string; amount: number } | null;
+  codeError?: string | null;
+  codeMinSubtotal?: number;
+  creditAvailable?: number;
+  creditUsed?: number;
+};
+
+/** Re-checks the cart with the server: live prices, stock, discount codes and credit, never the browser's copy. */
+export function useCartQuote(lines: CartLine[], zoneId?: number | null, extra: { code?: string; phone?: string; useCredit?: boolean } = {}) {
+  const [quote, setQuote] = useState<ServerQuote | null>(null);
   const [loading, setLoading] = useState(false);
-  const key = JSON.stringify(lines.map((l) => [l.variantId, l.quantity])) + `|${zoneId ?? ""}`;
+  const key =
+    JSON.stringify(lines.map((l) => [l.variantId, l.quantity])) + `|${zoneId ?? ""}|${extra.code ?? ""}|${extra.phone ?? ""}|${extra.useCredit ? 1 : 0}`;
   useEffect(() => {
     if (lines.length === 0) {
       setQuote(null);
@@ -29,7 +42,13 @@ export function useCartQuote(lines: CartLine[], zoneId?: number | null) {
     fetch("/api/cart/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })), zoneId: zoneId ?? null }),
+      body: JSON.stringify({
+        items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+        zoneId: zoneId ?? null,
+        ...(extra.code ? { code: extra.code } : {}),
+        ...(extra.phone ? { phone: extra.phone } : {}),
+        ...(extra.useCredit ? { useCredit: true } : {}),
+      }),
       signal: ctrl.signal,
     })
       .then((r) => (r.ok ? r.json() : null))

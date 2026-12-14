@@ -14,6 +14,10 @@ type Order = {
   address: string;
   subtotal: number;
   shippingFee: number;
+  discountCode?: string | null;
+  discountAmount?: number;
+  creditUsed?: number;
+  referrerId?: number | null;
   total: number;
   courier: string | null;
   trackingNumber: string | null;
@@ -92,6 +96,12 @@ export function OrderSummary({ order: o, locale }: { order: Order; locale: Local
         <dl className="mt-4 space-y-1 text-sm max-w-xs ms-auto">
           <div className="flex justify-between"><dt>{t.cart.subtotal}</dt><dd className="num">{formatEGP(o.subtotal, locale)}</dd></div>
           <div className="flex justify-between"><dt>{t.cart.shipping}</dt><dd className="num">{o.shippingFee === 0 ? t.cart.free : formatEGP(o.shippingFee, locale)}</dd></div>
+          {o.discountAmount ? (
+            <div className="flex justify-between"><dt>{o.referrerId ? t.checkout.referralDiscount : t.checkout.discount} <span className="text-mute num" dir="ltr">{o.discountCode}</span></dt><dd className="num">−<bdi>{formatEGP(o.discountAmount, locale)}</bdi></dd></div>
+          ) : null}
+          {o.creditUsed ? (
+            <div className="flex justify-between"><dt>{t.checkout.credit}</dt><dd className="num">−<bdi>{formatEGP(o.creditUsed, locale)}</bdi></dd></div>
+          ) : null}
           <div className="flex justify-between font-bold text-base pt-1"><dt>{t.cart.total}</dt><dd className="num">{formatEGP(o.total, locale)}</dd></div>
         </dl>
       </div>
