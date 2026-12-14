@@ -27,7 +27,23 @@ export const paymentStatus = pgEnum("payment_status", ["unpaid", "pending", "pai
 export const adminRole = pgEnum("admin_role", ["owner", "staff"]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
 export const discountKind = pgEnum("discount_kind", ["percent", "fixed"]);
-export const creditReason = pgEnum("credit_reason", ["referral_reward", "referral_reversal", "order_payment", "order_refund", "admin_adjust"]);
+export const creditReason = pgEnum("credit_reason", [
+  "referral_reward",
+  "referral_reversal",
+  "order_payment",
+  "order_refund",
+  "admin_adjust",
+  // Product links ("share and earn"): credit that only counts toward one product
+  "link_reward",
+  "link_reversal",
+  "link_spend",
+  "link_spend_refund",
+  "gift_redeem",
+  "gift_restore",
+]);
+export const linkStatus = pgEnum("link_status", ["active", "paused"]);
+/** Where an order stands for the owner of the link it came from. */
+export const referralState = pgEnum("referral_state", ["pending", "credited", "rejected", "void"]);
 
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
@@ -139,10 +155,59 @@ export const creditLedger = pgTable(
     amount: integer("amount").notNull(),
     reason: creditReason("reason").notNull(),
     orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** Set for product credit: it can only be spent on this product. Null = general store credit. */
+    productId: integer("product_id").references(() => products.id, { onDelete: "set null" }),
+    referralLinkId: integer("referral_link_id").references(() => referralLinks.id, { onDelete: "set null" }),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("credit_ledger_customer_idx").on(t.customerId, t.createdAt)],
+  (t) => [index("credit_ledger_customer_idx").on(t.customerId, t.createdAt), index("credit_ledger_link_idx").on(t.referralLinkId)],
+);
+
+/**
+ * "Share and earn" settings for one product. Every number is typed by the owner; null = not filled yet,
+ * and the program stays off until all are filled and the calculator says an order still makes money.
+ */
+export const referralPrograms = pgTable("referral_programs", {
+  productId: integer("product_id")
+    .primaryKey()
+    .references(() => products.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  creditPerOrder: integer("credit_per_order"),
+  ordersForGift: integer("orders_for_gift"),
+  giftShippingPayer: text("gift_shipping_payer").notNull().default("customer"),
+  giftShippingCost: integer("gift_shipping_cost"),
+  /** Gifts one customer can get on this product. Null = no limit. */
+  maxGifts: integer("max_gifts"),
+  unitCost: integer("unit_cost"),
+  packaging: integer("packaging"),
+  shippingCost: integer("shipping_cost"),
+  returnRatePct: integer("return_rate_pct"),
+  returnCost: integer("return_cost"),
+  paymentFee: integer("payment_fee"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One personal link per customer per product: /product/<slug>?r=<code> */
+export const referralLinks = pgTable(
+  "referral_links",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    code: text("code").notNull().unique(),
+    status: linkStatus("status").notNull().default("active"),
+    clicks: integer("clicks").notNull().default(0),
+    /** Completed orders counted toward the next gift. Goes back to 0 when credit is spent or a gift is taken. */
+    progress: integer("progress").notNull().default(0),
+    giftsTaken: integer("gifts_taken").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("referral_links_customer_product_uq").on(t.customerId, t.productId)],
 );
 
 /** Discount codes made in the admin (e.g. LAUNCH10). Referral codes live on customers, not here. */
@@ -220,6 +285,20 @@ export const orders = pgTable(
     referrerId: integer("referrer_id").references(() => customers.id, { onDelete: "set null" }),
     referralReward: integer("referral_reward").notNull().default(0),
     referralRewardedAt: timestamp("referral_rewarded_at", { withTimezone: true }),
+    /** Product link this order came from, and the credit it will earn the link's owner (fixed when ordered) */
+    referralLinkId: integer("referral_link_id").references(() => referralLinks.id, { onDelete: "set null" }),
+    referralCredit: integer("referral_credit").notNull().default(0),
+    referralState: referralState("referral_state"),
+    /** Reasons the owner should look before approving, e.g. same_address */
+    referralFlags: jsonb("referral_flags").$type<string[]>().notNull().default([]),
+    /** Product credit the buyer spent on their own link's product, or a gift they took */
+    linkSpendLinkId: integer("link_spend_link_id").references(() => referralLinks.id, { onDelete: "set null" }),
+    linkCreditUsed: integer("link_credit_used").notNull().default(0),
+    /** Progress the spend or gift used up, so a cancel can put it back */
+    linkProgressUsed: integer("link_progress_used").notNull().default(0),
+    isGift: boolean("is_gift").notNull().default(false),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    returnedAt: timestamp("returned_at", { withTimezone: true }),
     total: integer("total").notNull(),
     courier: text("courier"),
     trackingNumber: text("tracking_number"),
@@ -233,6 +312,7 @@ export const orders = pgTable(
     index("orders_customer_idx").on(t.customerId),
     index("orders_phone_idx").on(t.phone),
     index("orders_referrer_idx").on(t.referrerId),
+    index("orders_referral_link_idx").on(t.referralLinkId),
   ],
 );
 

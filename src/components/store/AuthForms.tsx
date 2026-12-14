@@ -4,10 +4,10 @@ import { getDict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { loginCustomer, registerCustomer, type AuthState } from "@/server/actions/customer";
 
-export function AuthForms({ locale }: { locale: Locale }) {
+export function AuthForms({ locale, next }: { locale: Locale; next?: string }) {
   const t = getDict(locale);
   const [regState, regAction, regPending] = useActionState<AuthState, FormData>(registerCustomer, undefined);
-  const [mode, setMode] = useState<"login" | "register">(regState ? "register" : "login");
+  const [mode, setMode] = useState<"login" | "register">(regState || next ? "register" : "login");
   const [loginState, loginAction, loginPending] = useActionState<AuthState, FormData>(loginCustomer, undefined);
   const msg = (s: AuthState) =>
     s?.error === "invalid" ? t.account.invalid : s?.error === "exists" ? t.account.exists : s?.error === "rate" ? t.checkout.errors.rate : s?.error === "fields" ? t.common.error : null;
@@ -23,6 +23,7 @@ export function AuthForms({ locale }: { locale: Locale }) {
       </div>
       <form action={loginAction} className="mt-8 space-y-5" hidden={mode !== "login"}>
           <input type="hidden" name="locale" value={locale} />
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <div>
             <label className="label" htmlFor="identifier">{t.account.identifier}</label>
             <input id="identifier" name="identifier" required autoComplete="username" className="field" dir="ltr" />
@@ -36,6 +37,7 @@ export function AuthForms({ locale }: { locale: Locale }) {
         </form>
         <form action={regAction} className="mt-8 space-y-5" hidden={mode !== "register"}>
           <input type="hidden" name="locale" value={locale} />
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <div>
             <label className="label" htmlFor="name">{t.account.name}</label>
             <input id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" className="field" aria-invalid={bad("name")} />

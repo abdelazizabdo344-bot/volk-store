@@ -1,24 +1,7 @@
 "use client";
 import { useActionState } from "react";
-import type { StoreSettings } from "@/lib/settings-defaults";
-import { adjustCustomerCredit, createDiscountCode, saveReferralSettings, type FormState } from "@/server/actions/admin";
+import { adjustCustomerCredit, createDiscountCode, type FormState } from "@/server/actions/admin";
 import { AField, FormMessage, SaveButton } from "./FormBits";
-
-export function ReferralSettingsForm({ r }: { r: StoreSettings["referral"] }) {
-  const [state, action] = useActionState<FormState, FormData>(saveReferralSettings, undefined);
-  return (
-    <form action={action} className="grid sm:grid-cols-3 gap-5">
-      <label className="sm:col-span-3 flex items-center gap-3">
-        <input type="checkbox" name="enabled" defaultChecked={r.enabled} className="size-4 accent-ink" />
-        <span className="font-semibold">نظام «هات صاحبك» شغال</span>
-      </label>
-      <AField label="خصم الصاحب على أول أوردر (ج.م)" name="friendDiscount" type="number" min={0} defaultValue={r.friendDiscount} dir="ltr" hint="بيتخصم من سعر القطع، مش الشحن" />
-      <AField label="رصيد صاحب الكود (ج.م)" name="referrerReward" type="number" min={0} defaultValue={r.referrerReward} dir="ltr" hint="بيتضاف لما أوردر صاحبه يبقى «تم التسليم»" />
-      <AField label="أقل قيمة للطلب (ج.م)" name="minSubtotal" type="number" min={1} defaultValue={r.minSubtotal ?? ""} dir="ltr" hint="سيبه فاضي لو مفيش حد أدنى" />
-      <div className="sm:col-span-3 flex items-center gap-4"><SaveButton /><FormMessage state={state} /></div>
-    </form>
-  );
-}
 
 export function NewDiscountForm() {
   const [state, action] = useActionState<FormState, FormData>(createDiscountCode, undefined);

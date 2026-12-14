@@ -13,6 +13,7 @@ const body = z.object({
   code: z.string().trim().max(32).optional(),
   phone: z.string().trim().max(20).optional(),
   useCredit: z.boolean().optional(),
+  useLinkCredit: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -23,16 +24,18 @@ export async function POST(req: Request) {
     return apiError(400, "bad_request");
   }
   if (!parsed.success) return apiError(400, "validation");
-  const { items, zoneId, code, phone, useCredit } = parsed.data;
+  const { items, zoneId, code, phone, useCredit, useLinkCredit } = parsed.data;
   // Guessing codes: limit how often a code can be tried.
   if (code && !(await rateLimit("code-try", 40, 10 * 60_000))) return apiError(429, "rate");
   const customer = await getCustomer();
-  const { _applied, ...quote } = await quoteCart(items, zoneId ?? null, {
+  const { _applied, _link, ...quote } = await quoteCart(items, zoneId ?? null, {
     code,
     phone: phone ? normalizeEgPhone(phone) : null,
     customerId: customer?.id ?? null,
     useCredit: !!useCredit,
+    useLinkCredit: !!useLinkCredit,
   });
   void _applied;
+  void _link;
   return NextResponse.json(quote);
 }

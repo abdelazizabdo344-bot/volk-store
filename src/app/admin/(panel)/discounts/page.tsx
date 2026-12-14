@@ -1,12 +1,11 @@
-import { desc, eq, isNotNull, sql } from "drizzle-orm";
-import { CreditAdjustForm, NewDiscountForm, ReferralSettingsForm } from "@/components/admin/DiscountForms";
+import { desc } from "drizzle-orm";
+import { CreditAdjustForm, NewDiscountForm } from "@/components/admin/DiscountForms";
 import { db, schema } from "@/lib/db";
 import { formatDate, formatEGP } from "@/lib/i18n";
 import { toggleDiscountCode } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/auth";
-import { getSettings } from "@/server/settings";
 
-export const metadata = { title: "الخصومات والإحالات" };
+export const metadata = { title: "الخصومات" };
 
 function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -20,56 +19,11 @@ function Card({ title, note, children }: { title: string; note?: string; childre
 
 export default async function DiscountsAdmin() {
   await requireAdmin("owner");
-  const o = schema.orders;
-  const [s, codes, refStats, topReferrers, creditOut] = await Promise.all([
-    getSettings(),
-    db.select().from(schema.discountCodes).orderBy(desc(schema.discountCodes.createdAt)),
-    db
-      .select({
-        orders: sql<number>`count(*)::int`,
-        delivered: sql<number>`count(*) filter (where ${o.referralRewardedAt} is not null and ${o.status} <> 'cancelled')::int`,
-        discount: sql<number>`coalesce(sum(${o.discountAmount}) filter (where ${o.status} <> 'cancelled'), 0)::int`,
-      })
-      .from(o)
-      .where(isNotNull(o.referrerId)),
-    db
-      .select({ name: schema.customers.name, phone: schema.customers.phone, code: schema.customers.referralCode, n: sql<number>`count(*)::int` })
-      .from(o)
-      .innerJoin(schema.customers, eq(schema.customers.id, o.referrerId))
-      .where(sql`${o.status} <> 'cancelled'`)
-      .groupBy(schema.customers.id)
-      .orderBy(desc(sql`count(*)`))
-      .limit(10),
-    db.select({ total: sql<number>`coalesce(sum(${schema.customers.creditBalance}), 0)::int` }).from(schema.customers),
-  ]);
+  const codes = await db.select().from(schema.discountCodes).orderBy(desc(schema.discountCodes.createdAt));
   const now = new Date();
-  const st = refStats[0];
   return (
     <div className="space-y-8 max-w-4xl">
-      <h1 className="display text-4xl">الخصومات والإحالات</h1>
-
-      <Card title="هات صاحبك" note="كل عميل عنده حساب بياخد كود خاص بيه في صفحة «حسابي». صاحبه ياخد خصم على أول أوردر، وصاحب الكود ياخد رصيد لما الأوردر يتسلم. لو الأوردر اتلغى بعد كده الرصيد بيتسحب.">
-        <ReferralSettingsForm r={s.referral} />
-        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm border-t border-line pt-5">
-          <div><dt className="text-mute">طلبات بكود صاحب</dt><dd className="text-2xl font-bold num">{st?.orders ?? 0}</dd></div>
-          <div><dt className="text-mute">اتسلمت واتدفع رصيدها</dt><dd className="text-2xl font-bold num">{st?.delivered ?? 0}</dd></div>
-          <div><dt className="text-mute">إجمالي خصم الأصحاب</dt><dd className="text-2xl font-bold num">{formatEGP(st?.discount ?? 0, "ar")}</dd></div>
-          <div><dt className="text-mute">رصيد عند العملاء دلوقتي</dt><dd className="text-2xl font-bold num">{formatEGP(creditOut[0]?.total ?? 0, "ar")}</dd></div>
-        </dl>
-        {topReferrers.length ? (
-          <div className="mt-6">
-            <h3 className="eyebrow text-mute">أكتر ناس جابوا أصحابهم</h3>
-            <ul className="mt-2 divide-y divide-line text-sm">
-              {topReferrers.map((r) => (
-                <li key={r.phone} className="flex justify-between py-2">
-                  <span>{r.name} <span className="text-mute num" dir="ltr">{r.phone} · {r.code}</span></span>
-                  <span className="num font-semibold">{r.n}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </Card>
+      <h1 className="display text-4xl">الخصومات</h1>
 
       <Card title="كود خصم جديد" note="للحملات والإنفلونسرز. العميل بيكتبه في صفحة الدفع. كود واحد بس في كل أوردر.">
         <NewDiscountForm />

@@ -18,8 +18,22 @@ export type StoreSettings = {
     editorialImages: string[];
   };
   newsletter: { enabled: boolean };
-  /** Refer-a-friend: the friend gets a discount on their first order, the referrer gets store credit once it is delivered. */
+  /** Old account-wide refer-a-friend. Replaced by product links (productReferral); kept off. */
   referral: { enabled: boolean; friendDiscount: number; referrerReward: number; minSubtotal: number | null };
+  /**
+   * "Share and earn" rules for every product. Null = not filled yet; product links stay off until the owner fills them.
+   * Per-product numbers live in the referral_programs table.
+   */
+  productReferral: {
+    /** Days a link stays remembered in the buyer's browser */
+    referralWindowDays: number | null;
+    /** Days after delivery before an order counts */
+    returnWindowDays: number | null;
+    /** Most product credit a customer can hold on one product. Null = no cap. */
+    creditCap: number | null;
+    /** Credit can never be turned into cash in this version */
+    creditCashable: false;
+  };
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -37,5 +51,6 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     editorialImages: [],
   },
   newsletter: { enabled: false },
-  referral: { enabled: true, friendDiscount: 100, referrerReward: 100, minSubtotal: null },
+  referral: { enabled: false, friendDiscount: 0, referrerReward: 0, minSubtotal: null },
+  productReferral: { referralWindowDays: null, returnWindowDays: null, creditCap: null, creditCashable: false },
 };

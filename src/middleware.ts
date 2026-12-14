@@ -2,11 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const LOCALES = ["ar", "en"];
 
-/** Shared links look like volk.../?ref=VKXXXXX. The code is kept for 30 days and filled in at checkout. */
+/**
+ * Product links look like /ar/product/hoodie?r=CODE. The last link opened wins. The cookie keeps the time it was
+ * opened; the owner's "referral window" setting is checked when the order is placed, not here.
+ */
 function keepReferral(req: NextRequest, res: NextResponse) {
-  const ref = req.nextUrl.searchParams.get("ref");
-  const code = ref ? ref.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 32) : "";
-  if (code) res.cookies.set("volk_ref", code, { maxAge: 60 * 60 * 24 * 30, path: "/", sameSite: "lax", httpOnly: true });
+  const r = req.nextUrl.searchParams.get("r");
+  const code = r ? r.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16) : "";
+  // 400 days is the longest browsers keep a cookie.
+  if (code) res.cookies.set("volk_r", `${code}.${Date.now()}`, { maxAge: 60 * 60 * 24 * 400, path: "/", sameSite: "lax", httpOnly: true });
   return res;
 }
 

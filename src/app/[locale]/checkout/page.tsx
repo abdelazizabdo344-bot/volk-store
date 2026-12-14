@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { CheckoutForm } from "@/components/store/CheckoutForm";
 import type { Locale } from "@/lib/i18n";
 import { getCustomer } from "@/server/auth";
@@ -11,9 +10,8 @@ export const metadata: Metadata = { robots: { index: false } };
 
 export default async function CheckoutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const [zones, methods, customer, settings, jar] = await Promise.all([getShippingZones(), getAvailablePaymentMethods(), getCustomer(), getSettings(), cookies()]);
+  const [zones, methods, customer, settings] = await Promise.all([getShippingZones(), getAvailablePaymentMethods(), getCustomer(), getSettings()]);
   const credit = customer ? await getCreditBalance(customer.id) : 0;
-  const refCode = jar.get("volk_ref")?.value ?? "";
   return (
     <CheckoutForm
       locale={locale}
@@ -23,7 +21,6 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
       whatsappNumber={settings.store.whatsappNumber}
       customer={customer ? { name: customer.name, phone: customer.phone, email: customer.email ?? "" } : null}
       credit={credit}
-      initialCode={refCode}
     />
   );
 }

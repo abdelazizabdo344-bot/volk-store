@@ -1,14 +1,11 @@
 import "server-only";
-import crypto from "node:crypto";
-import { and, desc, eq, ne, sql, count } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql, count } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSettings } from "./settings";
 
 const { customers, discountCodes, orders, creditLedger } = schema;
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
 /** Upper-case, strip spaces. Codes are matched case-insensitively. */
 export function normalizeCode(raw: string | null | undefined) {
@@ -28,12 +25,6 @@ export type CodeError =
 export type AppliedCode =
   | { kind: "discount"; code: string; discountCodeId: number; amount: number; oncePerCustomer: boolean }
   | { kind: "referral"; code: string; referrerId: number; amount: number; reward: number };
-
-/** Has this mobile number already placed an order that wasn't cancelled? */
-async function hasPreviousOrder(phone: string, q: Tx | typeof db = db) {
-  const [r] = await q.select({ n: count() }).from(orders).where(and(eq(orders.phone, phone), ne(orders.status, "cancelled")));
-  return (r?.n ?? 0) > 0;
-}
 
 /**
  * Turn a typed code into a discount on `subtotal`.
@@ -65,21 +56,8 @@ export async function resolveCode(
     return { ok: true, applied: { kind: "discount", code, discountCodeId: dc.id, amount: Math.min(amount, ctx.subtotal), oncePerCustomer: dc.oncePerCustomer } };
   }
 
-  const referrer = await db.query.customers.findFirst({ where: eq(customers.referralCode, code) });
-  if (!referrer) return { ok: false, error: "code_invalid" };
-  const { referral } = await getSettings();
-  if (!referral.enabled || referral.friendDiscount <= 0) return { ok: false, error: "referral_off" };
-  if ((ctx.customerId && ctx.customerId === referrer.id) || (ctx.phone && ctx.phone === referrer.phone)) return { ok: false, error: "referral_own_code" };
-  if (referral.minSubtotal && ctx.subtotal < referral.minSubtotal) return { ok: false, error: "code_min_subtotal", minSubtotal: referral.minSubtotal };
-  if (ctx.phone && (await hasPreviousOrder(ctx.phone))) return { ok: false, error: "referral_not_first_order" };
-  if (ctx.customerId) {
-    const [r] = await db.select({ n: count() }).from(orders).where(and(eq(orders.customerId, ctx.customerId), ne(orders.status, "cancelled")));
-    if ((r?.n ?? 0) > 0) return { ok: false, error: "referral_not_first_order" };
-  }
-  return {
-    ok: true,
-    applied: { kind: "referral", code, referrerId: referrer.id, amount: Math.min(referral.friendDiscount, ctx.subtotal), reward: Math.max(referral.referrerReward, 0) },
-  };
+  // Old account-wide referral codes (VK…) were replaced by product links and no longer give a discount.
+  return { ok: false, error: "code_invalid" };
 }
 
 /** Run inside the order transaction, after the order row exists. Throws a code string if something changed meanwhile. */
@@ -152,36 +130,6 @@ export async function onOrderStatusChange(tx: Tx, o: OrderRow, next: OrderRow["s
   return patch;
 }
 
-function randomCode() {
-  let s = "";
-  for (const b of crypto.randomBytes(5)) s += ALPHABET[b % ALPHABET.length];
-  return `VK${s}`;
-}
-
-/** The customer's share code, created the first time it's needed. */
-export async function ensureReferralCode(customerId: number): Promise<string> {
-  const c = await db.query.customers.findFirst({ where: eq(customers.id, customerId), columns: { referralCode: true } });
-  if (c?.referralCode) return c.referralCode;
-  for (let i = 0; i < 8; i++) {
-    const code = randomCode();
-    const clash = await db.query.discountCodes.findFirst({ where: eq(discountCodes.code, code), columns: { id: true } });
-    if (clash) continue;
-    try {
-      const [u] = await db
-        .update(customers)
-        .set({ referralCode: code })
-        .where(and(eq(customers.id, customerId), sql`${customers.referralCode} is null`))
-        .returning({ code: customers.referralCode });
-      if (u?.code) return u.code;
-      const again = await db.query.customers.findFirst({ where: eq(customers.id, customerId), columns: { referralCode: true } });
-      if (again?.referralCode) return again.referralCode;
-    } catch (e) {
-      if (!(e instanceof Error && "code" in e && (e as { code?: string }).code === "23505")) throw e;
-    }
-  }
-  throw new Error("could_not_create_referral_code");
-}
-
 export async function getCreditBalance(customerId: number) {
   const c = await db.query.customers.findFirst({ where: eq(customers.id, customerId), columns: { creditBalance: true } });
   return c?.creditBalance ?? 0;
@@ -191,7 +139,7 @@ export async function getCreditBalance(customerId: number) {
 export async function getRewardsSummary(customerId: number) {
   const [balance, ledger, refs] = await Promise.all([
     getCreditBalance(customerId),
-    db.select().from(creditLedger).where(eq(creditLedger.customerId, customerId)).orderBy(desc(creditLedger.createdAt), desc(creditLedger.id)).limit(20),
+    db.select().from(creditLedger).where(and(eq(creditLedger.customerId, customerId), isNull(creditLedger.productId))).orderBy(desc(creditLedger.createdAt), desc(creditLedger.id)).limit(20),
     db
       .select({ rewarded: orders.referralRewardedAt, status: orders.status })
       .from(orders)

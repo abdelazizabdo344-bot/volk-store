@@ -44,7 +44,8 @@ export function CheckoutForm({
   const [code, setCode] = useState(initialCode);
   const [useCredit, setUseCredit] = useState(credit > 0);
   const [quotePhone, setQuotePhone] = useState(customer?.phone ?? "");
-  const { quote, loading: quoting } = useCartQuote(lines, zoneId, { code, phone: quotePhone, useCredit });
+  const [useLinkCredit, setUseLinkCredit] = useState(false);
+  const { quote, loading: quoting } = useCartQuote(lines, zoneId, { code, phone: quotePhone, useCredit, useLinkCredit });
 
   if (!ready) return <div className="container-x py-24 text-mute">{t.common.loading}</div>;
   if (lines.length === 0)
@@ -62,7 +63,13 @@ export function CheckoutForm({
   const shipping = quote?.shippingFee ?? null;
   const discount = quote?.discount ?? null;
   const creditUsed = quote?.creditUsed ?? 0;
-  const total = subtotal - (discount?.amount ?? 0) + (shipping ?? 0) - creditUsed;
+  const link = quote?.link ?? null;
+  const linkCreditOffer = quote?.linkOffers?.find((o) => o.kind === "credit") ?? null;
+  const productName = (productId: number) => {
+    const l = quote?.lines.find((x) => x.productId === productId);
+    return (locale === "ar" ? l?.nameAr : l?.nameEn) ?? "";
+  };
+  const total = subtotal - (discount?.amount ?? 0) - (link?.amount ?? 0) + (shipping ?? 0) - creditUsed;
   const codeErrorText = quote?.codeError
     ? quote.codeError === "code_min_subtotal" && quote.codeMinSubtotal
       ? t.checkout.codeMin(formatEGP(quote.codeMinSubtotal, locale))
@@ -109,6 +116,7 @@ export function CheckoutForm({
           locale,
           code: discount?.code ?? "",
           useCredit: creditUsed > 0,
+          useLinkCredit: link?.kind === "credit",
           items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
         }),
       });
@@ -283,6 +291,13 @@ export function CheckoutForm({
                 </div>
               )}
               {codeErrorText && code ? <p id="f-code-err" className="text-sm text-danger mt-1" role="alert">{codeErrorText}</p> : null}
+              {link?.kind === "gift" ? <p className="mt-3 text-sm font-semibold" data-gift>{t.checkout.giftNote(productName(link.productId))}</p> : null}
+              {linkCreditOffer && link?.kind !== "gift" ? (
+                <label className="mt-3 flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" checked={useLinkCredit} onChange={(e) => setUseLinkCredit(e.target.checked)} className="size-4 accent-ink" />
+                  <span>{t.checkout.useLinkCredit(productName(linkCreditOffer.productId), formatEGP(linkCreditOffer.amount, locale))}</span>
+                </label>
+              ) : null}
               {credit > 0 ? (
                 <label className="mt-3 flex items-center gap-2 text-sm cursor-pointer">
                   <input type="checkbox" checked={useCredit} onChange={(e) => setUseCredit(e.target.checked)} className="size-4 accent-ink" />
@@ -298,6 +313,9 @@ export function CheckoutForm({
               </div>
               {discount ? (
                 <div className="flex justify-between"><dt>{discount.kind === "referral" ? t.checkout.referralDiscount : t.checkout.discount}</dt><dd className="num">−<bdi>{formatEGP(discount.amount, locale)}</bdi></dd></div>
+              ) : null}
+              {link ? (
+                <div className="flex justify-between"><dt>{link.kind === "gift" ? t.checkout.linkGift(productName(link.productId)) : t.checkout.linkCredit(productName(link.productId))}</dt><dd className="num">−<bdi>{formatEGP(link.amount, locale)}</bdi></dd></div>
               ) : null}
               {creditUsed > 0 ? (
                 <div className="flex justify-between"><dt>{t.checkout.credit}</dt><dd className="num">−<bdi>{formatEGP(creditUsed, locale)}</bdi></dd></div>

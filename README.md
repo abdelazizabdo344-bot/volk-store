@@ -42,19 +42,37 @@ A second admin with fewer rights: `npm run admin:create -- --email x@example.com
   The adapter follows Paymob's Intention API and HMAC check but has **not been tested against a live Paymob account**.
   Place a real low-value test order after adding the keys.
 
-## Discount codes, store credit and "Bring a friend"
+## Discount codes and store credit
 
-Admin → **الخصومات والإحالات** (owner only).
+Admin → **الخصومات** (owner only).
 
 - **Discount codes** (e.g. `LAUNCH10`): percent or fixed EGP, optional minimum order, total uses, one use per mobile
   number, start/end dates. Can be paused. One code per order, taken off the items (not shipping).
-- **Bring a friend**: every signed-in customer gets a personal code (`VKXXXXX`) and a share link (`/ar?ref=CODE`) on the
-  account page. The link remembers the code for 30 days and fills it in at checkout. The friend gets a discount on
-  their **first** order (checked by mobile number). When that order is marked *delivered*, the referrer gets store credit.
-  Amounts are set in the admin (default 100 EGP off / 100 EGP credit).
-- **Store credit**: shown on the account page with its history, spent at checkout (items and shipping).
-  Cancelling an order returns the credit spent on it, frees the code use, and takes back a referral reward already paid
-  (as much as the referrer still has). The owner can add or remove credit by hand.
+- **Store credit**: given or taken by the owner by hand, shown on the account page with its history, spent at checkout.
+  Cancelling an order returns the credit spent on it and frees the code use.
+
+## Share and earn (product links)
+
+Admin → **شارك واكسب** (owner only). Spec: the "مواصفات نظام إحالة المنتج في VOLK" doc.
+
+- A customer opens a product and taps **خد لينكك**. Guests sign up first and come back with the link ready.
+  One link per customer per product: `/ar/product/<slug>?r=CODE`. No purchase needed to share.
+- Opening a link stores it in the buyer's browser (`volk_r` cookie, last link wins). An order counts for the link only
+  if that product is in the cart, the link was opened inside the **referral window**, the buyer isn't the link's
+  owner (account or mobile), and that mobile number hasn't already counted on that link. Same address with another
+  number is flagged. The buyer pays the normal price.
+- An order **completes** when it is delivered, marked paid ("اتحصلت"), not returned, and the **return window** has
+  passed since delivery. It then waits in the owner's review list; approving adds the credit and one step of progress.
+- Product credit only counts toward that product: the owner of the link can tick it at checkout (one piece only).
+  Reaching the target number of orders makes one piece a gift; the gift's shipping is paid by the customer (their
+  governorate's fee, shown on the product page) or by the brand, per product. Spending credit or taking a gift starts
+  the count again. Cancelling gives it back; a returned gift doesn't give the count back.
+- **Every number is the owner's** (cost, packaging, shipping, returns, payment fee, credit per order, orders for the
+  gift, windows, cap). Nothing has a default. A program can't be switched on until all are filled and the built-in
+  calculator agrees: credit per order < net per order, orders for the gift ≥ what covers it, credit × orders ≤ price
+  and ≤ the cap. Credit can't be turned into cash.
+- Notifications are manual for now: the review list has a ready WhatsApp message (free `wa.me` link).
+- Old account-wide friend codes (`VK…`) from the previous version no longer give a discount.
 
 All amounts are worked out on the server; the browser only sends the code.
 
@@ -95,7 +113,8 @@ QA_ADMIN_EMAIL=... QA_ADMIN_PASSWORD=... npm test        # BASE_URL defaults to 
 Covers: Arabic/English pages, admin protection and login, adding a product with a photo, search and filters,
 shipping fees, server-side totals, phone validation, sold-out sizes, 5 buyers racing for 3 pieces (no overselling),
 order numbers, order tracking, cancel restoring stock, payment webhook signature check, customer accounts,
-referral codes (first order only, not your own, reward on delivery, reversal on cancel), store credit, discount codes.
+store credit, discount codes, and share-and-earn: calculator checks, link attribution rules (own link, repeat number,
+same address, window, paused link), review after the return window, spending credit, gifts, cancel and return reversals.
 
 ## Later (structure is ready)
 

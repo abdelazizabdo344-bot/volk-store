@@ -17,6 +17,8 @@ type Order = {
   discountCode?: string | null;
   discountAmount?: number;
   creditUsed?: number;
+  linkCreditUsed?: number;
+  isGift?: boolean;
   referrerId?: number | null;
   total: number;
   courier: string | null;
@@ -98,6 +100,9 @@ export function OrderSummary({ order: o, locale }: { order: Order; locale: Local
           <div className="flex justify-between"><dt>{t.cart.shipping}</dt><dd className="num">{o.shippingFee === 0 ? t.cart.free : formatEGP(o.shippingFee, locale)}</dd></div>
           {o.discountAmount ? (
             <div className="flex justify-between"><dt>{o.referrerId ? t.checkout.referralDiscount : t.checkout.discount} <span className="text-mute num" dir="ltr">{o.discountCode}</span></dt><dd className="num">−<bdi>{formatEGP(o.discountAmount, locale)}</bdi></dd></div>
+          ) : null}
+          {o.linkCreditUsed ? (
+            <div className="flex justify-between"><dt>{o.isGift ? t.checkout.giftLine : t.checkout.linkCreditShort}</dt><dd className="num">−<bdi>{formatEGP(o.linkCreditUsed, locale)}</bdi></dd></div>
           ) : null}
           {o.creditUsed ? (
             <div className="flex justify-between"><dt>{t.checkout.credit}</dt><dd className="num">−<bdi>{formatEGP(o.creditUsed, locale)}</bdi></dd></div>

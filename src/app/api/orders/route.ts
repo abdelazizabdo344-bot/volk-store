@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { apiError, readJson } from "@/lib/api";
 import { db, schema } from "@/lib/db";
@@ -6,6 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { checkoutSchema } from "@/schemas/checkout";
 import { getCustomer } from "@/server/auth";
 import { OrderError, placeOrder } from "@/server/orders";
+import { REF_COOKIE } from "@/server/product-referrals";
 import { startOnlinePayment } from "@/server/payments";
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
   const input = parsed.data;
   const customer = await getCustomer();
   try {
-    const { order, lines } = await placeOrder(input, { customerId: customer?.id ?? null });
+    const { order, lines } = await placeOrder(input, { customerId: customer?.id ?? null, refCookie: (await cookies()).get(REF_COOKIE)?.value ?? null });
     const out = { orderNumber: order.orderNumber, token: order.accessToken } as Record<string, unknown>;
     if (input.paymentMethod !== "cod") {
       try {
