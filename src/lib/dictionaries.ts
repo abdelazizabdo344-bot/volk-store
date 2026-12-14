@@ -219,7 +219,7 @@ const ar: Dict = {
   brandLine: "OWN YOUR IDENTITY",
   nav: { shop: "المتجر", newIn: "الجديد", search: "بحث", account: "حسابي", wishlist: "المفضلة", cart: "السلة", menu: "القائمة", close: "إغلاق", language: "English", track: "تتبع الطلب" },
   home: {
-    shopNow: "تسوق دلوقتي",
+    shopNow: "تسوق الآن",
     newArrivals: "وصل جديد",
     bestSellers: "الأكثر مبيعًا",
     categories: "تسوق حسب القسم",
