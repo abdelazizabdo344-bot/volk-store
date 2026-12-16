@@ -78,7 +78,7 @@
     btn.setAttribute("aria-haspopup", "dialog");
     btn.setAttribute("aria-controls", "vk-cart");
     badge = document.createElement("span");
-    badge.className = "vc-badge num";
+    badge.className = "vkc-badge num";
     badge.setAttribute("aria-hidden", "true");
     btn.appendChild(badge);
     btn.addEventListener("click", function () { open(); });
@@ -92,49 +92,49 @@
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>'
   };
   var root = document.createElement("div");
-  root.className = "vc";
+  root.className = "vkc";
   root.id = "vk-cart";
   root.hidden = true;
   root.innerHTML =
-    '<div class="vc-shade" data-vc-close></div>' +
-    '<div class="vc-panel" role="dialog" aria-modal="true" aria-labelledby="vc-title">' +
-    '<div class="vc-top"><h2 id="vc-title" class="vc-title"><span class="display">' + T.cart + '</span> <span class="vc-count num"></span></h2>' +
-    '<button type="button" class="vc-x" aria-label="' + T.close + '" data-vc-close>' + icon.x + '</button></div>' +
-    '<div class="vc-body"></div><div class="vc-foot"></div></div>';
+    '<div class="vkc-shade" data-vkc-close></div>' +
+    '<div class="vkc-panel" role="dialog" aria-modal="true" aria-labelledby="vkc-title">' +
+    '<div class="vkc-top"><h2 id="vkc-title" class="vkc-title"><span class="display">' + T.cart + '</span> <span class="vkc-count num"></span></h2>' +
+    '<button type="button" class="vkc-x" aria-label="' + T.close + '" data-vkc-close>' + icon.x + '</button></div>' +
+    '<div class="vkc-body"></div><div class="vkc-foot"></div></div>';
   document.body.appendChild(root);
-  var body = root.querySelector(".vc-body"), foot = root.querySelector(".vc-foot"), countEl = root.querySelector(".vc-count");
+  var body = root.querySelector(".vkc-body"), foot = root.querySelector(".vkc-foot"), countEl = root.querySelector(".vkc-count");
   var isOpen = false, closeTimer, lastFocus;
 
   function renderDrawer(c) {
     var n = count(c);
     countEl.textContent = n ? "(" + fmt(n) + ")" : "";
     if (!c.length) {
-      body.innerHTML = '<div class="vc-empty">' + icon.bag + '<p class="vc-empty-t">' + T.empty + '</p><p class="vc-empty-h">' + T.emptyHint +
-        '</p><a class="vc-btn vc-solid" href="' + T.shopUrl + '">' + T.shop + '</a></div>';
+      body.innerHTML = '<div class="vkc-empty">' + icon.bag + '<p class="vkc-empty-t">' + T.empty + '</p><p class="vkc-empty-h">' + T.emptyHint +
+        '</p><a class="vkc-btn vkc-solid" href="' + T.shopUrl + '">' + T.shop + '</a></div>';
       foot.innerHTML = "";
       foot.hidden = true;
       return;
     }
-    var h = '<ul class="vc-list">';
+    var h = '<ul class="vkc-list">';
     c.forEach(function (i, k) {
       var name = esc(pick(i.name)), url = pick(i.url);
-      h += '<li class="vc-line">' +
-        '<a class="vc-img" href="' + esc(url || "#") + '" tabindex="-1" aria-hidden="true"><img src="' + esc(i.image || "") + '" alt="" loading="lazy"></a>' +
-        '<div class="vc-info"><p class="vc-name">' + (url ? '<a href="' + esc(url) + '">' + name + "</a>" : name) + '</p>' +
-        '<p class="vc-meta">' + T.size + ': <span class="num">' + esc(i.size) + '</span>' + (pick(i.color) ? ' · ' + T.color + ': ' + esc(pick(i.color)) : "") + '</p>' +
-        '<div class="vc-row"><div class="vc-qty" role="group" aria-label="' + T.qty + '">' +
-        '<button type="button" data-vc-dec="' + k + '" aria-label="' + T.less + '"' + (i.qty <= 1 ? " disabled" : "") + '>' + icon.minus + '</button>' +
+      h += '<li class="vkc-line">' +
+        '<a class="vkc-img" href="' + esc(url || "#") + '" tabindex="-1" aria-hidden="true"><img src="' + esc(i.image || "") + '" alt="" loading="lazy"></a>' +
+        '<div class="vkc-info"><p class="vkc-name">' + (url ? '<a href="' + esc(url) + '">' + name + "</a>" : name) + '</p>' +
+        '<p class="vkc-meta">' + T.size + ': <span class="num">' + esc(i.size) + '</span>' + (pick(i.color) ? ' · ' + T.color + ': ' + esc(pick(i.color)) : "") + '</p>' +
+        '<div class="vkc-row"><div class="vkc-qty" role="group" aria-label="' + T.qty + '">' +
+        '<button type="button" data-vkc-dec="' + k + '" aria-label="' + T.less + '"' + (i.qty <= 1 ? " disabled" : "") + '>' + icon.minus + '</button>' +
         '<span class="num" aria-live="polite">' + fmt(i.qty) + '</span>' +
-        '<button type="button" data-vc-inc="' + k + '" aria-label="' + T.plus + '"' + (i.qty >= MAX ? " disabled" : "") + '>' + icon.plus + '</button></div>' +
-        '<p class="vc-price num">' + money(i.price * i.qty) + '</p></div>' +
-        '<button type="button" class="vc-rm" data-vc-rm="' + k + '">' + T.remove + '</button></div></li>';
+        '<button type="button" data-vkc-inc="' + k + '" aria-label="' + T.plus + '"' + (i.qty >= MAX ? " disabled" : "") + '>' + icon.plus + '</button></div>' +
+        '<p class="vkc-price num">' + money(i.price * i.qty) + '</p></div>' +
+        '<button type="button" class="vkc-rm" data-vkc-rm="' + k + '">' + T.remove + '</button></div></li>';
     });
     body.innerHTML = h + "</ul>";
     foot.hidden = false;
-    foot.innerHTML = '<div class="vc-sum"><span>' + T.subtotal + ' <span class="vc-n">(' + T.items(n) + ')</span></span><span class="num">' + money(subtotal(c)) + '</span></div>' +
-      '<p class="vc-note">' + T.shipNote + '</p>' +
-      '<a class="vc-btn vc-solid" href="' + T.checkoutUrl + '">' + T.checkout + '</a>' +
-      '<button type="button" class="vc-btn vc-ghost" data-vc-close>' + T.more + '</button>';
+    foot.innerHTML = '<div class="vkc-sum"><span>' + T.subtotal + ' <span class="vkc-n">(' + T.items(n) + ')</span></span><span class="num">' + money(subtotal(c)) + '</span></div>' +
+      '<p class="vkc-note">' + T.shipNote + '</p>' +
+      '<a class="vkc-btn vkc-solid" href="' + T.checkoutUrl + '">' + T.checkout + '</a>' +
+      '<button type="button" class="vkc-btn vkc-ghost" data-vkc-close>' + T.more + '</button>';
   }
 
   function refresh() {
@@ -155,38 +155,38 @@
     root.hidden = false;
     void root.offsetWidth;
     root.classList.add("is-open");
-    d.classList.add("vc-lock");
+    d.classList.add("vkc-lock");
     isOpen = true;
-    var x = root.querySelector(".vc-x");
+    var x = root.querySelector(".vkc-x");
     setTimeout(function () { x.focus({ preventScroll: true }); }, 30);
   }
   function close() {
     if (!isOpen) return;
     isOpen = false;
     root.classList.remove("is-open");
-    d.classList.remove("vc-lock");
+    d.classList.remove("vkc-lock");
     closeTimer = setTimeout(function () { root.hidden = true; }, 420);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
   root.addEventListener("click", function (e) {
-    var t = e.target.closest("button, a, [data-vc-close]");
+    var t = e.target.closest("button, a, [data-vkc-close]");
     if (!t) return;
-    if (t.hasAttribute("data-vc-close")) { close(); return; }
+    if (t.hasAttribute("data-vkc-close")) { close(); return; }
     var c = read(), k;
-    if (t.hasAttribute("data-vc-inc")) { k = +t.getAttribute("data-vc-inc"); if (c[k]) setQty(k, c[k].qty + 1); keepFocus("data-vc-inc", k); }
-    else if (t.hasAttribute("data-vc-dec")) { k = +t.getAttribute("data-vc-dec"); if (c[k]) setQty(k, c[k].qty - 1); keepFocus("data-vc-dec", k); }
-    else if (t.hasAttribute("data-vc-rm")) { removeAt(+t.getAttribute("data-vc-rm")); var f = root.querySelector(".vc-rm, .vc-empty a"); (f || root.querySelector(".vc-x")).focus(); }
+    if (t.hasAttribute("data-vkc-inc")) { k = +t.getAttribute("data-vkc-inc"); if (c[k]) setQty(k, c[k].qty + 1); keepFocus("data-vkc-inc", k); }
+    else if (t.hasAttribute("data-vkc-dec")) { k = +t.getAttribute("data-vkc-dec"); if (c[k]) setQty(k, c[k].qty - 1); keepFocus("data-vkc-dec", k); }
+    else if (t.hasAttribute("data-vkc-rm")) { removeAt(+t.getAttribute("data-vkc-rm")); var f = root.querySelector(".vkc-rm, .vkc-empty a"); (f || root.querySelector(".vkc-x")).focus(); }
   });
   function keepFocus(attr, k) {
     var b = root.querySelector("[" + attr + '="' + k + '"]');
-    if (b && !b.disabled) b.focus(); else { b = root.querySelector('[data-vc-inc="' + k + '"], [data-vc-dec="' + k + '"]'); if (b) b.focus(); }
+    if (b && !b.disabled) b.focus(); else { b = root.querySelector('[data-vkc-inc="' + k + '"], [data-vkc-dec="' + k + '"]'); if (b) b.focus(); }
   }
   document.addEventListener("keydown", function (e) {
     if (!isOpen) return;
     if (e.key === "Escape") { close(); return; }
     if (e.key === "Tab") {
-      var f = root.querySelectorAll('.vc-panel a[href], .vc-panel button:not([disabled])');
+      var f = root.querySelectorAll('.vkc-panel a[href], .vkc-panel button:not([disabled])');
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
