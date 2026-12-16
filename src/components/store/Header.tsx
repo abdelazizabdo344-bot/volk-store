@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Logo } from "@/components/Logo";
-import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser, IconArrow } from "@/components/Icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/Icons";
 import { getDict } from "@/lib/dictionaries";
 import { formatEGP, type Locale } from "@/lib/i18n";
 import { useStore } from "./StoreProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { MobileMenu } from "./MobileMenu";
 
 type Cat = { slug: string; nameAr: string; nameEn: string };
 type Hit = { slug: string; name: string; price: number; image: string | null };
@@ -31,6 +31,8 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
   const qs = search.toString();
   const switchHref = `/${other}${rest}${qs ? `?${qs}` : ""}`;
   const name = (c: Cat) => (locale === "ar" ? c.nameAr : c.nameEn);
+  const closeMenu = useCallback(() => setMenu(false), []);
+  const rememberLocale = () => (document.cookie = `volk_locale=${other};path=/;max-age=31536000;samesite=lax`);
 
   return (
     <>
@@ -40,7 +42,14 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
       <header className="sticky top-0 z-40 vk-header">
         <div className="container-x vk-bar">
           <div className="vk-start">
-            <button className="lg:hidden -ms-2 p-2" onClick={() => setMenu(true)} aria-label={t.nav.menu}>
+            <button
+              type="button"
+              className="lg:hidden -ms-2 p-2"
+              onClick={() => setMenu((m) => !m)}
+              aria-label={t.nav.menu}
+              aria-expanded={menu}
+              aria-controls="vk-menu"
+            >
               <IconMenu />
             </button>
             <button className="p-2" onClick={() => setSearching(true)} aria-label={t.nav.search}>
@@ -65,7 +74,7 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
           <div className="vk-end">
             <Link
               href={switchHref}
-              onClick={() => (document.cookie = `volk_locale=${other};path=/;max-age=31536000;samesite=lax`)}
+              onClick={rememberLocale}
               className="px-2 py-2 text-sm font-semibold hidden sm:block"
               hrefLang={other}
               lang={other}
@@ -91,46 +100,21 @@ export function Header({ locale, categories, announcement }: { locale: Locale; c
         </div>
       </header>
 
-      {menu ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t.nav.menu}>
-          <div className="backdrop absolute inset-0 bg-ink/50" onClick={() => setMenu(false)} />
-          <div className="drawer-start absolute inset-y-0 start-0 w-[86%] max-w-sm bg-ink text-paper on-dark flex flex-col">
-            <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
-              <Logo className="h-5 w-auto" />
-              <button className="p-2 -me-2" onClick={() => setMenu(false)} aria-label={t.nav.close}>
-                <IconClose />
-              </button>
-            </div>
-            <nav className="flex-1 overflow-y-auto px-5 py-6">
-              <ul className="space-y-1">
-                <li>
-                  <Link href={`/${locale}/shop`} className="display text-4xl flex items-center justify-between py-3">
-                    {t.nav.newIn} <IconArrow />
-                  </Link>
-                </li>
-                {categories.map((c) => (
-                  <li key={c.slug}>
-                    <Link href={`/${locale}/shop?category=${c.slug}`} className="display text-4xl flex items-center justify-between py-3">
-                      {name(c)} <IconArrow />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-10 space-y-4 text-base text-paper/80">
-                <li><Link href={`/${locale}/account`}>{t.nav.account}</Link></li>
-                <li><Link href={`/${locale}/wishlist`}>{t.nav.wishlist}</Link></li>
-                <li><Link href={`/${locale}/track`}>{t.nav.track}</Link></li>
-                <li>
-                  <Link href={switchHref} lang={other} onClick={() => (document.cookie = `volk_locale=${other};path=/;max-age=31536000;samesite=lax`)}>
-                    {t.nav.language}
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-            <p className="px-5 pb-6 latin-display text-paper/30 text-xl">{t.brandLine}</p>
-          </div>
-        </div>
-      ) : null}
+      <MobileMenu
+        open={menu}
+        onClose={closeMenu}
+        locale={locale}
+        labels={{ menu: t.nav.menu, close: t.nav.close }}
+        cats={[
+          { href: `/${locale}/shop`, label: t.nav.newIn },
+          ...categories.map((c) => ({ href: `/${locale}/shop?category=${c.slug}`, label: name(c) })),
+        ]}
+        more={[
+          { href: `/${locale}/account`, label: t.nav.account },
+          { href: `/${locale}/shipping-policy`, label: t.nav.shipping },
+        ]}
+        lang={{ href: switchHref, label: t.nav.language, code: other, onClick: rememberLocale }}
+      />
 
       {searching ? <SearchOverlay locale={locale} onClose={() => setSearching(false)} /> : null}
     </>
