@@ -171,10 +171,9 @@ export function MobileMenu({
       <div ref={panel} className="vm-panel" role="dialog" aria-modal="true" aria-label={labels.menu}>
         <div className="vm-top">
           <Link href={`/${locale}`} className="vm-logo" aria-label="VOLK" onClick={onClose}>
+            {/* black mark on the off-white top bar, by day and at night */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="vm-day" src="/brand/vk-mark-dark.webp" alt="VOLK" width={160} height={143} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="vm-night" src="/brand/vk-mark.webp" alt="" aria-hidden="true" width={160} height={143} />
+            <img src="/brand/vk-mark-dark.webp" alt="VOLK" width={160} height={143} />
           </Link>
           <button ref={closeBtn} type="button" className="vm-x" onClick={onClose} aria-label={labels.close}>
             <IconClose />

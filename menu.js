@@ -29,8 +29,7 @@
   var panel = el("div", { class: "vm-panel", role: "dialog", "aria-modal": "true", "aria-label": T.menu });
   var top = el("div", { class: "vm-top" });
   top.appendChild(el("a", { class: "vm-logo", href: ar ? "index.html" : "en.html", "aria-label": "VOLK" },
-    '<img class="vm-day" src="assets/vk-mark-dark.webp?v=2" alt="VOLK" width="160" height="143">' +
-    '<img class="vm-night" src="assets/vk-mark.webp" alt="" aria-hidden="true" width="160" height="143">'));
+    '<img src="assets/vk-mark-dark.webp?v=2" alt="VOLK" width="160" height="143">'));
   var closeBtn = el("button", { type: "button", class: "vm-x", "aria-label": T.close }, x);
   top.appendChild(closeBtn);
 
