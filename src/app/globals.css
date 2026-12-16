@@ -579,7 +579,7 @@ svg.volk-metal-faint{opacity:.12}
   .vbg-in{margin-top:-14vw;padding-block:0 3.5rem}
 }
 
-/* ===== editorial theme (same file as site-preview/editorial.css) ===== */
+/* ===== editorial theme (same file as the static site's editorial.css) ===== */
 /* ==========================================================
    VOLK editorial theme: premium monochrome, dark by default.
    Visual layer only. Loaded after every other stylesheet.

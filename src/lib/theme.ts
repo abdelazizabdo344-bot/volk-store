@@ -2,7 +2,7 @@
  * Day / night switch (the bulb in the header).
  * Day is the site as designed; night sets data-theme="dark" on <html> and the CSS at the end of globals.css turns the light parts dark.
  * The choice is kept in localStorage; THEME_BOOT runs before the page paints so a returning visitor never sees a flash.
- * The static preview has the same logic in site-preview/theme.js.
+ * The static site has the same logic in theme.js at the repo root.
  */
 export const THEME_KEY = "volk-theme";
 
