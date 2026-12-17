@@ -172,7 +172,7 @@
     if (FREE) {
       var pct = Math.min(100, Math.round(sub / FREE * 100));
       bar = '<div class="vkc-free' + (free ? " is-done" : "") + '"><p>' + (free ? T.gotFree : T.left('<b class="num">' + money(FREE - sub) + "</b>")) + "</p>" +
-        '<div class="vkc-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE + '" aria-valuenow="' + Math.min(sub, FREE) + '" aria-label="' + T.ship + '"><i style="width:' + pct + '%"></i></div></div>';
+        '<div class="vkc-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE + '" aria-valuenow="' + Math.min(sub, FREE) + '" aria-label="' + T.ship + '"><span class="vkc-fill" style="width:' + pct + '%"></span></div></div>';
     }
     var opts = '<option value="">' + T.govPick + "</option>" + GOV.map(function (x) {
       return '<option value="' + esc(x.id) + '"' + (x.id === g ? " selected" : "") + ">" + esc(x[L] || x.ar) + "</option>";
