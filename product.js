@@ -70,7 +70,7 @@
     '<div class="container-x vp-grid">' +
     '<div class="vp-gallery"><div class="vp-slides" tabindex="0" aria-label="' + T.photo + '">' + photos(color) + '</div><div class="vp-dots" aria-hidden="true"></div></div>' +
     '<div class="vp-info">' +
-    '<p class="vk-label">' + esc(S.edition) + " · " + esc(T.cats[P.cat] || "") + "</p>" +
+    '<p class="vk-label">' + esc(T.cats[P.cat] || "") + "</p>" +
     '<h1 class="vp-name">' + esc(S.title(P, color)) + "</h1>" + (ar ? '<p class="vp-ar">' + esc(P.ar) + "</p>" : "") +
     '<div class="vp-rating" hidden></div>' +
     '<div class="vp-price"><span class="vp-now num">' + money(P.price) + "</span>" + (save ? '<s class="num">' + money(P.was) + '</s><span class="vp-save num">' + T.save + " " + money(save) + "</span>" : "") +

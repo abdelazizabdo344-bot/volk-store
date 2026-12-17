@@ -19,8 +19,6 @@
    fabric    first line of the description: fabric and weight in grams.
    model     the model's height, weight and the size they wear.
    ========================================================== */
-var VOLK_EDITION = { ar: "الإصدار ٠١", en: "Edition 01" };
-
 var VOLK_PRODUCTS = [
   {
     id: "core-hoodie", cat: "hoodies", mood: "night",

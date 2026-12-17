@@ -12,7 +12,6 @@
   var WA = String(W.STORE_WHATSAPP || "").replace(/\D/g, "");
   var FREE = +W.FREE_SHIPPING_MIN || 0, RET = +W.RETURN_DAYS || 0, DAYS = W.DELIVERY_DAYS || { from: 3, to: 5 };
   var GOV = W.SHIPPING_BY_GOVERNORATE || [], PRODUCTS = W.VOLK_PRODUCTS || [], MOODS = W.VOLK_MOODS || [];
-  var ED = W.VOLK_EDITION || { ar: "الإصدار ٠١", en: "Edition 01" };
 
   function fmt(n) { return new Intl.NumberFormat(ar ? "ar-EG" : "en-US").format(n); }
   function money(n) { return ar ? fmt(n) + " ج.م" : "EGP " + fmt(n); }
@@ -39,8 +38,7 @@
     days: days,
     minfee: function () { return money(minFee()); },
     hours: function () { return fmt(+W.CONFIRM_HOURS || 48); },
-    phone: localPhone,
-    edition: function () { return pick(ED); }
+    phone: localPhone
   };
   document.querySelectorAll("[data-volk]").forEach(function (el) {
     var f = VALUES[el.getAttribute("data-volk")];
@@ -142,5 +140,5 @@
   });
 
   W.VolkSite = { money: money, fmt: fmt, esc: esc, pick: pick, minFee: minFee, days: days, waLink: waLink, waIcon: waIcon, localPhone: localPhone,
-    productUrl: productUrl, title: title, card: card, lang: L, free: FREE, ret: RET, edition: pick(ED) };
+    productUrl: productUrl, title: title, card: card, lang: L, free: FREE, ret: RET };
 })();
