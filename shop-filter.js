@@ -30,7 +30,24 @@
 
   var h1 = document.querySelector("main h1");
   if (h1) h1.textContent = name;
-  document.title = name + " | VOLK";
+  /* search titles and descriptions per category (keywords from the SEO sheet) */
+  var SEO = ar ? {
+    hoodies: { t: "هوديز رجالي تقيلة | لوكال براند مصري VOLK", d: "هوديز رجالي تقيلة وساده من VOLK، براند ملابس مصري. اختار مقاسك من دليل المقاسات، توصيل لكل مصر، والدفع عند الاستلام.",
+      intro: 'هوديز VOLK تقيلة وساده، بألوان أساسية وقصّات بسيطة. مش متأكد من مقاسك؟ شوف <a class="link-draw" href="size-guide.html">دليل مقاسات الهودي</a>.' },
+    tees: { t: "تيشيرتات رجالي | لوكال براند مصري VOLK", d: "تيشيرتات رجالي من VOLK، براند ملابس مصري بستايل بسيط. توصيل لكل مصر والدفع عند الاستلام." }
+  } : {
+    hoodies: { t: "Men's heavy hoodies | VOLK, Egyptian local brand", d: "Heavy, plain men's hoodies from VOLK, an Egyptian local brand. Pick your size with the size guide, delivery across Egypt, cash on delivery.",
+      intro: 'VOLK hoodies are heavy and plain, in core colours and simple cuts. Not sure of your size? See the <a class="link-draw" href="en-size-guide.html">hoodie size guide</a>.' },
+    tees: { t: "Men's tees | VOLK, Egyptian local brand", d: "Men's tees from VOLK, an Egyptian local brand with a simple style. Delivery across Egypt, cash on delivery." }
+  };
+  var seo = attr === "data-cat" && SEO[key];
+  document.title = seo ? seo.t : name + " | VOLK";
+  if (seo) {
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", seo.d);
+    var cn = document.querySelector('link[rel="canonical"]');
+    if (cn) cn.setAttribute("href", cn.getAttribute("href").split("?")[0] + "?c=" + key);
+  }
   var crumb = document.querySelector('main nav[aria-label="breadcrumb"] span:last-child');
   if (crumb) crumb.textContent = name;
 
@@ -39,6 +56,13 @@
     var on = m ? m[1] === key : key === "new";
     c.setAttribute("aria-pressed", on ? "true" : "false");
   });
+
+  if (seo && seo.intro && h1) {
+    var ip = document.createElement("p");
+    ip.className = "mt-4 max-w-2xl text-mute leading-relaxed";
+    ip.innerHTML = seo.intro;
+    h1.parentNode.insertBefore(ip, h1.nextSibling);
+  }
 
   if (countEl) countEl.textContent = countText(shown);
   if (!shown && cards.length) {

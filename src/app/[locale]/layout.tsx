@@ -22,10 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const ar = locale === "ar";
   return {
     metadataBase: new URL(SITE),
-    title: { default: ar ? "VOLK | ملابس رجالي ستريت وير" : "VOLK | Men's streetwear", template: "%s | VOLK" },
+    title: { default: ar ? "VOLK | لوكال براند ملابس رجالي مصري – هوديز تقيلة" : "VOLK | Egyptian local brand – heavy hoodies & menswear", template: "%s | VOLK" },
     description: ar
-      ? "VOLK براند ملابس رجالي مصري: تيشيرتات، هوديز وقمصان بخطوط نضيفة. توصيل لكل مصر والدفع عند الاستلام."
-      : "VOLK is an Egyptian menswear brand: tees, hoodies and shirts with clean lines. Delivery across Egypt, cash on delivery.",
+      ? "VOLK لوكال براند ملابس رجالي مصري بستايل بسيط وجودة عالية: هوديز تقيلة وتيشيرتات. توصيل لكل مصر والدفع عند الاستلام."
+      : "VOLK is an Egyptian local brand of menswear: heavy hoodies and tees, simple style, high quality. Delivery across Egypt, cash on delivery.",
+    verification: { google: "nShFPVrWJO7bcs8I5L6zIuHYRtjEQ38hFAN5MzKE7Bo" },
     alternates: { canonical: `/${locale}`, languages: { ar: "/ar", en: "/en" } },
     icons: { icon: "/favicon.svg" },
     openGraph: { siteName: "VOLK", locale: ar ? "ar_EG" : "en_EG", type: "website" },
