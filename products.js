@@ -55,7 +55,7 @@ var VOLK_PRODUCTS = [
     name: "boxy tee", ar: "تيشيرت بوكسي",
     price: 520, was: 0, tiers: [], preorder: "",
     colors: [
-      { key: "off-white", en: "off-white", ar: "أوف وايت", hex: "#ece8df", photos: ["assets/a12.webp", "assets/a13.webp"] }
+      { key: "black", en: "black", ar: "أسود", hex: "#111111", photos: ["assets/a12.webp", "assets/a13.webp"] }
     ],
     sizes: [["S", true], ["M", true], ["L", true], ["XL", true]],
     fabric: { ar: "قطن [وزن الخامة] جرام", en: "[weight] gsm cotton" },
@@ -85,8 +85,8 @@ var VOLK_CARE = {
 /* The "pick your mood" cards on the home page. Each leads to the pieces whose "mood" matches. */
 var VOLK_MOODS = [
   { id: "night", image: "assets/cat-hoodies-model.webp", ar: { t: "سهرة", s: "لليالي اللي مش بتخلص بدري." }, en: { t: "late", s: "For the nights that don't end early." } },
-  { id: "street", image: "assets/a10.webp", ar: { t: "شارع", s: "تقيل، بسيط، وبيعيش معاك." }, en: { t: "street", s: "Heavy, plain, and built to last." } },
-  { id: "calm", image: "assets/a16.webp", ar: { t: "هادي", s: "خطوط نضيفة ليوم من غير دوشة." }, en: { t: "calm", s: "Clean lines for a quiet day." } }
+  { id: "street", image: "assets/cat-tees.webp", ar: { t: "شارع", s: "تقيل، بسيط، وبيعيش معاك." }, en: { t: "street", s: "Heavy, plain, and built to last." } },
+  { id: "calm", image: "assets/cat-hoodies-white.webp", ar: { t: "هادي", s: "خطوط نضيفة ليوم من غير دوشة." }, en: { t: "calm", s: "Clean lines for a quiet day." } }
 ];
 
 /* Size guide, in cm, measured on the garment laid flat. SAMPLE numbers until the real ones are in. */

@@ -15,7 +15,7 @@
     if (NAMES.hasOwnProperty(mood) && !/^(new|tees|hoodies|shirts)$/.test(mood)) { key = mood; attr = "data-mood"; }
   }
   var cards = document.querySelectorAll("main article[data-cat]");
-  function countText(n) { return ar ? n.toLocaleString("ar-EG") + (n === 1 ? " قطعة" : n === 2 ? " قطعتين" : " قطع") : n + (n === 1 ? " piece" : " pieces"); }
+  function countText(n) { return ar ? (n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n.toLocaleString("ar-EG") + " قطع") : n + (n === 1 ? " piece" : " pieces"); }
   var countEl = document.querySelector("main p[aria-live]");
   if (countEl && cards.length) countEl.textContent = countText(cards.length);
   if (!key || !NAMES.hasOwnProperty(key)) return;

@@ -129,7 +129,7 @@
       var n = PRODUCTS.filter(function (p) { return p.mood === m.id; }).length, t = m[L] || m.ar;
       return '<a class="vk-mood" style="--i:' + i + '" href="' + shop + "?m=" + encodeURIComponent(m.id) + '">' +
         '<img src="' + esc(m.image) + '" alt="" loading="lazy" decoding="async">' +
-        '<span class="vk-mood-b"><span class="vk-label num">' + (ar ? fmt(n) + (n === 1 ? " قطعة" : n === 2 ? " قطعتين" : " قطع") : n + (n === 1 ? " piece" : " pieces")) + "</span>" +
+        '<span class="vk-mood-b"><span class="vk-label num">' + (ar ? (n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : fmt(n) + " قطع") : n + (n === 1 ? " piece" : " pieces")) + "</span>" +
         '<span class="vk-mood-t">' + esc(t.t) + '</span><span class="vk-mood-s">' + esc(t.s) + "</span></span></a>";
     }).join("");
   });

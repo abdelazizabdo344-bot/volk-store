@@ -59,7 +59,7 @@ html.vkc-lock .vk-wa,html:has(.vm:not([hidden])) .vk-wa{visibility:hidden}
 .vk-cprice{margin:.2rem 0 0;font-size:.9rem;font-weight:600}
 .vk-cprice s{font-weight:400;color:var(--color-mute,#5E5B55);margin-inline-start:.35rem}
 .vk-sw{display:flex;gap:.35rem;margin-top:.45rem}
-.vk-sw span{width:11px;height:11px;border-radius:50%!important;box-shadow:0 0 0 1px rgb(38 38 38/.35)}
+.vk-sw span{width:11px;height:11px;border-radius:50%!important;box-shadow:0 0 0 1px rgb(140 140 140/.7)}
 .vk-badge{position:absolute;top:.6rem;inset-inline-start:.6rem;background:var(--vk-black);color:var(--vk-off);font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:.3rem .55rem}
 
 /* ---------- 3) product page ---------- */
