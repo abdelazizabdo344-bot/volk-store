@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdelazizabdo344-bot.github.io/volk-store/sitemap.xml
