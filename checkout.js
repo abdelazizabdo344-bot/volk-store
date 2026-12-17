@@ -18,7 +18,7 @@
     size: "المقاس", color: "اللون",
     msg: { head: "طلب جديد من موقع VOLK", no: "رقم الطلب", name: "الاسم", phone: "الموبايل", email: "الإيميل", gov: "المحافظة",
       area: "المدينة/الحي", address: "العنوان", notes: "ملاحظات", items: "المنتجات", sub: "مجموع المنتجات", ship: "الشحن",
-      total: "الإجمالي", pay: "الدفع: عند الاستلام", cur: "ج.م" }
+      total: "الإجمالي", pay: "الدفع: عند الاستلام", cur: "ج.م", free: "مجاني", pre: "طلب مسبق، الشحن يبدأ" }
   } : {
     shop: "en-shop.html", done: "en-order.html",
     choose: "Choose your governorate", pending: "Choose a governorate",
@@ -28,7 +28,7 @@
     size: "Size", color: "Colour",
     msg: { head: "New order from the VOLK website", no: "Order number", name: "Name", phone: "Mobile", email: "Email", gov: "Governorate",
       area: "City/district", address: "Address", notes: "Notes", items: "Items", sub: "Items total", ship: "Shipping",
-      total: "Total", pay: "Payment: cash on delivery", cur: "EGP" }
+      total: "Total", pay: "Payment: cash on delivery", cur: "EGP", free: "free", pre: "Pre-order, ships from" }
   };
 
   var cart = C.read();
@@ -43,6 +43,7 @@
   F.gov.innerHTML = '<option value="">' + T.choose + "</option>" + GOV.map(function (g) {
     return '<option value="' + C.esc(g.id) + '">' + C.esc(g[L] || g.ar) + " · " + C.money(g.fee) + "</option>";
   }).join("");
+  if (govById(C.savedGov())) F.gov.value = C.savedGov();
   function govById(id) { for (var i = 0; i < GOV.length; i++) if (GOV[i].id === id) return GOV[i]; return null; }
 
   /* summary */
@@ -53,22 +54,28 @@
       var c = C.pick(i.color);
       return '<li><div class="co-thumb"><img src="' + C.esc(i.image || "") + '" alt=""></div><div class="co-li"><p class="co-n">' + C.esc(C.pick(i.name)) +
         '</p><p class="co-m">' + (c ? C.esc(c) + " · " : "") + '<span class="num">' + C.esc(i.size) + '</span> · <span class="num">×' + C.fmt(i.qty) +
-        '</span></p></div><p class="co-lp num">' + C.money(i.price * i.qty) + "</p></li>";
+        "</span></p>" + (C.pick(i.preorder) ? '<p class="co-m">' + T.msg.pre + " " + C.esc(C.pick(i.preorder)) + "</p>" : "") +
+        '</div><p class="co-lp num">' + C.money(C.linePrice(i, cart)) + "</p></li>";
     }).join("");
     var sub = C.subtotal(cart), g = govById(F.gov.value);
     $("co-sub").textContent = C.money(sub);
     var ship = $("co-ship"), total = $("co-total");
+    var fee = g ? C.shipFee(g.id, sub) : null;
     if (g) {
-      ship.textContent = C.money(g.fee); ship.classList.remove("co-pending");
-      total.textContent = C.money(sub + g.fee); total.classList.remove("co-pending");
-      send.textContent = T.confirm + " · " + C.money(sub + g.fee);
+      ship.textContent = fee ? C.money(fee) : T.msg.free; ship.classList.remove("co-pending");
+      total.textContent = C.money(sub + fee); total.classList.remove("co-pending");
+      send.textContent = T.confirm + " · " + C.money(sub + fee);
+    } else if (C.freeMin && sub >= C.freeMin) {
+      ship.textContent = T.msg.free; ship.classList.remove("co-pending");
+      total.textContent = C.money(sub); total.classList.remove("co-pending");
+      send.textContent = T.confirm;
     } else {
       ship.textContent = T.pending; ship.classList.add("co-pending");
       total.textContent = C.money(sub) + " + " + (ar ? "الشحن" : "shipping"); total.classList.add("co-pending");
       send.textContent = T.confirm;
     }
   }
-  F.gov.addEventListener("change", function () { renderSummary(); check("gov"); });
+  F.gov.addEventListener("change", function () { C.saveGov(F.gov.value); renderSummary(); check("gov"); });
   document.addEventListener("volk:cart", function () { if (!sending) renderSummary(); });
   var edit = $("co-edit");
   if (edit) edit.addEventListener("click", function () { C.open(); });
@@ -120,9 +127,10 @@
     if (o.customer.notes) out.push(m.notes + ": " + o.customer.notes);
     out.push("", m.items + ":");
     o.items.forEach(function (i) {
-      out.push("- " + i.name + " | " + T.size + " " + i.size + (i.color ? " | " + T.color + " " + i.color : "") + " | ×" + i.qty + " | " + plain(i.price * i.qty));
+      out.push("- " + i.name + " | " + T.size + " " + i.size + (i.color ? " | " + T.color + " " + i.color : "") + " | ×" + i.qty + " | " + plain(i.line) +
+        (i.preorder ? " | " + m.pre + " " + i.preorder : ""));
     });
-    out.push("", m.sub + ": " + plain(o.subtotal), m.ship + ": " + plain(o.shipping), m.total + ": " + plain(o.total), m.pay);
+    out.push("", m.sub + ": " + plain(o.subtotal), m.ship + ": " + (o.shipping ? plain(o.shipping) : m.free), m.total + ": " + plain(o.total), m.pay);
     return out.join("\n");
   }
 
@@ -140,15 +148,18 @@
     send.setAttribute("aria-busy", "true");
     send.textContent = T.sending;
 
-    var g = govById(F.gov.value), sub = C.subtotal(cart);
+    var g = govById(F.gov.value), sub = C.subtotal(cart), fee = C.shipFee(g.id, sub);
     var o = {
       no: orderNo(), at: new Date().toISOString(), lang: L,
       customer: {
         name: F.fullName.value.trim(), phone: cleanPhone(F.phone.value), email: F.email.value.trim(),
         gov: g[L] || g.ar, area: F.area.value.trim(), address: F.address.value.trim(), notes: F.notes ? F.notes.value.trim() : ""
       },
-      items: cart.map(function (i) { return { name: C.pick(i.name), size: i.size, color: C.pick(i.color), qty: i.qty, price: i.price, image: i.image || "" }; }),
-      subtotal: sub, shipping: g.fee, total: sub + g.fee
+      items: cart.map(function (i) {
+        return { name: C.pick(i.name), size: i.size, color: C.pick(i.color), qty: i.qty, price: C.unitPrice(i, cart), line: C.linePrice(i, cart),
+          preorder: C.pick(i.preorder), image: i.image || "" };
+      }),
+      subtotal: sub, shipping: fee, total: sub + fee
     };
     o.text = waText(o);
     o.waReady = /^\d{10,15}$/.test(WA);

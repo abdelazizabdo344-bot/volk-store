@@ -1,14 +1,28 @@
 /* ==========================================================
-   VOLK store settings. Edit this file only; the cart and checkout read from it.
+   VOLK store settings. Edit this file only; the whole site reads from it
+   (top bar, product pages, cart, checkout, shipping page, footer, WhatsApp button).
    ========================================================== */
 
-/* Store WhatsApp number that receives the orders.
-   Write it in international form, digits only, no + and no spaces:
-   01012345678  ->  "201012345678"
-   While it still holds the X placeholder, orders are not sent to WhatsApp and the confirmation page says so. */
-var STORE_WHATSAPP = "20XXXXXXXXXX";
+/* Store WhatsApp number that receives the orders, international form, digits only:
+   01508295252  ->  "201508295252" */
+var STORE_WHATSAPP = "201508295252";
 
-/* Shipping price per governorate, in EGP. Starting figures: change the "fee" numbers as you like.
+/* Contact details shown in the footer and on the contact page.
+   Leave a value empty ("") and the site hides that line. */
+var STORE_EMAIL = "";            /* e.g. "hello@volk.eg" */
+var STORE_INSTAGRAM = "";        /* the handle without @, e.g. "volk.eg" */
+var STORE_REPLY_HOURS = { ar: "", en: "" };   /* e.g. { ar: "كل يوم من ١٢ الضهر لـ ١٠ بالليل", en: "Every day, 12 pm to 10 pm" } */
+
+/* The two promises in the moving top bar. Change a number here and it changes on every page. */
+var FREE_SHIPPING_MIN = 1500;   /* free shipping when the products total reaches this (EGP) */
+var RETURN_DAYS = 14;           /* days to ask for a return or exchange */
+var DELIVERY_DAYS = { from: 3, to: 5 };   /* working days */
+
+/* Orders not confirmed with the customer within this many hours are cancelled. */
+var CONFIRM_HOURS = 48;
+
+/* Shipping price per governorate, in EGP. TEMPORARY figures until the real prices are set:
+   change the "fee" numbers as you like. The product page shows the lowest one ("from 60 EGP").
    "id" is used inside the code only; keep it as it is. */
 var SHIPPING_BY_GOVERNORATE = [
   { id: "cairo",        ar: "القاهرة",        en: "Cairo",          fee: 60 },

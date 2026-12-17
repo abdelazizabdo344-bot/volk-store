@@ -8,14 +8,22 @@
   var NAMES = ar
     ? { new: "الجديد", tees: "تيشيرتات", hoodies: "هوديز وسويتشيرتات", shirts: "قمصان" }
     : { new: "New in", tees: "T-Shirts", hoodies: "Hoodies & Sweatshirts", shirts: "Shirts" };
-  var key = new URLSearchParams(location.search).get("c");
+  var q = new URLSearchParams(location.search), key = q.get("c"), mood = q.get("m"), attr = "data-cat";
+  /* ?m=<mood> comes from the "pick your mood" cards on the home page (VOLK_MOODS in products.js) */
+  if (mood) {
+    (window.VOLK_MOODS || []).forEach(function (m) { if (m.id === mood) NAMES[mood] = (m[ar ? "ar" : "en"] || m.ar).t; });
+    if (NAMES.hasOwnProperty(mood) && !/^(new|tees|hoodies|shirts)$/.test(mood)) { key = mood; attr = "data-mood"; }
+  }
+  var cards = document.querySelectorAll("main article[data-cat]");
+  function countText(n) { return ar ? n.toLocaleString("ar-EG") + (n === 1 ? " قطعة" : n === 2 ? " قطعتين" : " قطع") : n + (n === 1 ? " piece" : " pieces"); }
+  var countEl = document.querySelector("main p[aria-live]");
+  if (countEl && cards.length) countEl.textContent = countText(cards.length);
   if (!key || !NAMES.hasOwnProperty(key)) return;
   var name = NAMES[key];
 
-  var cards = document.querySelectorAll("main article[data-cat]");
   var shown = 0;
   cards.forEach(function (a) {
-    var on = key === "new" || a.getAttribute("data-cat") === key;
+    var on = key === "new" || a.getAttribute(attr) === key;
     a.style.display = on ? "" : "none";
     if (on) shown++;
   });
@@ -32,12 +40,7 @@
     c.setAttribute("aria-pressed", on ? "true" : "false");
   });
 
-  var count = document.querySelector("main p[aria-live]");
-  if (count) {
-    count.textContent = ar
-      ? shown.toLocaleString("ar-EG") + (shown === 1 ? " قطعة" : " قطع")
-      : shown + (shown === 1 ? " piece" : " pieces");
-  }
+  if (countEl) countEl.textContent = countText(shown);
   if (!shown && cards.length) {
     var grid = cards[0].parentNode, p = document.createElement("p");
     p.className = "mt-6 text-mute";
@@ -48,6 +51,6 @@
   // keep the category when switching language
   document.querySelectorAll("header a[hreflang]").forEach(function (l) {
     var h = l.getAttribute("href");
-    if (h && h !== "#" && h.indexOf("?") < 0) l.setAttribute("href", h + "?c=" + key);
+    if (h && h !== "#" && h.indexOf("?") < 0) l.setAttribute("href", h + (attr === "data-mood" ? "?m=" : "?c=") + key);
   });
 })();

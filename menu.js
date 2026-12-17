@@ -44,7 +44,7 @@
     cats.appendChild(li);
   });
   var more = el("ul", { class: "vm-more" });
-  [["account.html", T.account], ["shipping.html", T.shipping], [langHref, langText, ar ? "en" : "ar"]].forEach(function (r) {
+  [[ar ? "account.html" : "en-account.html", T.account], [ar ? "shipping.html" : "en-shipping.html", T.shipping], [langHref, langText, ar ? "en" : "ar"]].forEach(function (r) {
     var li = el("li"), a = el("a", { href: r[0] });
     if (r[2]) { a.setAttribute("lang", r[2]); a.setAttribute("hreflang", r[2]); }
     a.textContent = r[1];

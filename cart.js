@@ -11,13 +11,19 @@
   var T = ar ? {
     cart: "السلة", close: "إغلاق", empty: "سلتك فاضية", emptyHint: "لسه ما ضفتش أي قطعة.", shop: "روح للمتجر",
     size: "المقاس", color: "اللون", qty: "الكمية", remove: "احذف", subtotal: "المجموع",
-    shipNote: "الشحن بيتحسب في الخطوة الجاية حسب محافظتك.", checkout: "إتمام الطلب", more: "كمل تسوق",
+    shipNote: "الشحن بيتحسب في الخطوة الجاية حسب محافظتك.", checkout: "كمّل الطلب", more: "كمل تسوق",
+    products: "المنتجات", ship: "الشحن", total: "الإجمالي", gov: "المحافظة", govPick: "اختار محافظتك", from: "من", free: "مجاني",
+    plusShip: "+ الشحن", each: "للقطعة", pre: "طلب مسبق، الشحن يبدأ",
+    left: function (m) { return "باقي لك " + m + " والشحن يبقى مجاني"; }, gotFree: "الشحن عندك مجاني",
     less: "قلل الكمية", plus: "زود الكمية", items: function (n) { return n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : fmt(n) + (n <= 10 ? " قطع" : " قطعة"); },
     shopUrl: "shop.html", checkoutUrl: "checkout.html"
   } : {
     cart: "Cart", close: "Close", empty: "Your cart is empty", emptyHint: "You haven't added anything yet.", shop: "Go to the shop",
     size: "Size", color: "Colour", qty: "Quantity", remove: "Remove", subtotal: "Subtotal",
-    shipNote: "Shipping is worked out at the next step, by governorate.", checkout: "Checkout", more: "Keep shopping",
+    shipNote: "Shipping is worked out at the next step, by governorate.", checkout: "Continue to checkout", more: "Keep shopping",
+    products: "Products", ship: "Shipping", total: "Total", gov: "Governorate", govPick: "Choose your governorate", from: "from", free: "Free",
+    plusShip: "+ shipping", each: "each", pre: "Pre-order, ships from",
+    left: function (m) { return m + " more and shipping is free"; }, gotFree: "Your shipping is free",
     less: "Decrease quantity", plus: "Increase quantity", items: function (n) { return n + (n === 1 ? " item" : " items"); },
     shopUrl: "en-shop.html", checkoutUrl: "en-checkout.html"
   };
@@ -68,7 +74,36 @@
   function removeAt(idx) { var c = read(); c.splice(idx, 1); write(c); }
   function clear() { write([]); }
   function count(c) { return (c || read()).reduce(function (s, i) { return s + i.qty; }, 0); }
-  function subtotal(c) { return (c || read()).reduce(function (s, i) { return s + i.price * i.qty; }, 0); }
+
+  /* ---------- prices: products.js decides the price of each piece, quantity offer included ---------- */
+  function product(id) {
+    var list = window.VOLK_PRODUCTS || [];
+    for (var k = 0; k < list.length; k++) if (list[k].id === id) return list[k];
+    return null;
+  }
+  function basePrice(i) { var p = product(i.id); return p ? p.price : i.price; }
+  /* price of one piece when the cart holds n pieces of the same product (any size or colour) */
+  function tierPrice(p, n) {
+    var u = p.price;
+    (p.tiers || []).forEach(function (t) { if (n >= t[0] && t[1] < u) u = t[1]; });
+    return u;
+  }
+  function unitPrice(i, c) {
+    var p = product(i.id);
+    if (!p) return i.price;
+    var n = (c || read()).reduce(function (s, x) { return s + (x.id === i.id ? x.qty : 0); }, 0);
+    return tierPrice(p, n);
+  }
+  function linePrice(i, c) { return unitPrice(i, c) * i.qty; }
+  function subtotal(c) { c = c || read(); return c.reduce(function (s, i) { return s + linePrice(i, c); }, 0); }
+
+  /* ---------- shipping: table in store-config.js, free above FREE_SHIPPING_MIN ---------- */
+  var GOV = window.SHIPPING_BY_GOVERNORATE || [], FREE = +window.FREE_SHIPPING_MIN || 0, GKEY = "volk_gov";
+  function gov(id) { for (var k = 0; k < GOV.length; k++) if (GOV[k].id === id) return GOV[k]; return null; }
+  function minFee() { return GOV.reduce(function (m, g) { return Math.min(m, g.fee); }, GOV.length ? Infinity : 0); }
+  function shipFee(id, sub) { var g = gov(id); if (!g) return null; return FREE && sub >= FREE ? 0 : g.fee; }
+  function savedGov() { try { return localStorage.getItem(GKEY) || ""; } catch (e) { return ""; } }
+  function saveGov(id) { try { if (id) localStorage.setItem(GKEY, id); else localStorage.removeItem(GKEY); } catch (e) {} }
 
   /* ---------- header icon ---------- */
   var btn = document.querySelector('header button[aria-label^="السلة"], header button[aria-label^="Cart"]');
@@ -122,19 +157,34 @@
         '<a class="vkc-img" href="' + esc(url || "#") + '" tabindex="-1" aria-hidden="true"><img src="' + esc(i.image || "") + '" alt="" loading="lazy"></a>' +
         '<div class="vkc-info"><p class="vkc-name">' + (url ? '<a href="' + esc(url) + '">' + name + "</a>" : name) + '</p>' +
         '<p class="vkc-meta">' + T.size + ': <span class="num">' + esc(i.size) + '</span>' + (pick(i.color) ? ' · ' + T.color + ': ' + esc(pick(i.color)) : "") + '</p>' +
+        (pick(i.preorder) ? '<p class="vkc-pre">' + T.pre + " " + esc(pick(i.preorder)) + "</p>" : "") +
         '<div class="vkc-row"><div class="vkc-qty" role="group" aria-label="' + T.qty + '">' +
         '<button type="button" data-vkc-dec="' + k + '" aria-label="' + T.less + '"' + (i.qty <= 1 ? " disabled" : "") + '>' + icon.minus + '</button>' +
         '<span class="num" aria-live="polite">' + fmt(i.qty) + '</span>' +
         '<button type="button" data-vkc-inc="' + k + '" aria-label="' + T.plus + '"' + (i.qty >= MAX ? " disabled" : "") + '>' + icon.plus + '</button></div>' +
-        '<p class="vkc-price num">' + money(i.price * i.qty) + '</p></div>' +
+        '<p class="vkc-price num">' + money(linePrice(i, c)) + (unitPrice(i, c) < basePrice(i) ? '<span class="vkc-each">' + money(unitPrice(i, c)) + " " + T.each + "</span>" : "") + '</p></div>' +
         '<button type="button" class="vkc-rm" data-vkc-rm="' + k + '">' + T.remove + '</button></div></li>';
     });
     body.innerHTML = h + "</ul>";
     foot.hidden = false;
-    foot.innerHTML = '<div class="vkc-sum"><span>' + T.subtotal + ' <span class="vkc-n">(' + T.items(n) + ')</span></span><span class="num">' + money(subtotal(c)) + '</span></div>' +
-      '<p class="vkc-note">' + T.shipNote + '</p>' +
-      '<a class="vkc-btn vkc-solid" href="' + T.checkoutUrl + '">' + T.checkout + '</a>' +
-      '<button type="button" class="vkc-btn vkc-ghost" data-vkc-close>' + T.more + '</button>';
+    var sub = subtotal(c), g = savedGov(), fee = shipFee(g, sub), free = FREE && sub >= FREE;
+    var bar = "";
+    if (FREE) {
+      var pct = Math.min(100, Math.round(sub / FREE * 100));
+      bar = '<div class="vkc-free' + (free ? " is-done" : "") + '"><p>' + (free ? T.gotFree : T.left('<b class="num">' + money(FREE - sub) + "</b>")) + "</p>" +
+        '<div class="vkc-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + FREE + '" aria-valuenow="' + Math.min(sub, FREE) + '" aria-label="' + T.ship + '"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    var opts = '<option value="">' + T.govPick + "</option>" + GOV.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (x.id === g ? " selected" : "") + ">" + esc(x[L] || x.ar) + "</option>";
+    }).join("");
+    var shipTxt = fee === null ? (free ? T.free : T.from + " " + money(minFee())) : fee === 0 ? T.free : money(fee);
+    var totalTxt = fee === null && !free ? money(sub) + " " + T.plusShip : money(sub + (fee || 0));
+    foot.innerHTML = bar +
+      '<dl class="vkc-dl"><div><dt>' + T.products + ' <span class="vkc-n">(' + T.items(n) + ')</span></dt><dd class="num">' + money(sub) + "</dd></div>" +
+      '<div class="vkc-ship"><dt><label for="vkc-gov">' + T.ship + '</label><select id="vkc-gov" class="vkc-gov" aria-label="' + T.gov + '">' + opts + "</select></dt>" +
+      '<dd class="num' + (fee === null && !free ? " vkc-pending" : "") + '">' + shipTxt + "</dd></div>" +
+      '<div class="vkc-total"><dt>' + T.total + '</dt><dd class="num">' + totalTxt + "</dd></div></dl>" +
+      '<a class="vkc-btn vkc-solid" href="' + T.checkoutUrl + '">' + T.checkout + "</a>";
   }
 
   function refresh() {
@@ -193,9 +243,14 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  addEventListener("storage", function (e) { if (e.key === KEY) refresh(); });
+  root.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "vkc-gov") { saveGov(e.target.value); refresh(); var s2 = root.querySelector("#vkc-gov"); if (s2) s2.focus(); }
+  });
+  addEventListener("storage", function (e) { if (e.key === KEY || e.key === GKEY) refresh(); });
   addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
 
-  window.VolkCart = { read: read, add: add, clear: clear, count: count, subtotal: subtotal, money: money, fmt: fmt, pick: pick, esc: esc, lang: L, open: open, close: close };
+  window.VolkCart = { read: read, add: add, clear: clear, count: count, subtotal: subtotal, money: money, fmt: fmt, pick: pick, esc: esc, lang: L, open: open, close: close,
+    product: product, tierPrice: tierPrice, unitPrice: unitPrice, linePrice: linePrice, basePrice: basePrice,
+    gov: gov, govs: GOV, minFee: minFee, shipFee: shipFee, savedGov: savedGov, saveGov: saveGov, freeMin: FREE };
   refresh();
 })();
