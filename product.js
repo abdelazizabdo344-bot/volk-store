@@ -139,8 +139,8 @@
   function setTitle() {
     document.title = S.title(P, color) + (ar ? " | " + P.ar : "") + " | VOLK";
     var md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute("content", S.title(P, color) + (ar ? " من VOLK، لوكال براند ملابس رجالي مصري. " : " from VOLK, an Egyptian local menswear brand. ") +
-      S.pick(P.fabric) + " · " + money(P.price) + (ar ? ". توصيل لكل مصر والدفع عند الاستلام." : ". Delivery across Egypt, cash on delivery."));
+    if (md) md.setAttribute("content", S.title(P, color) + (ar ? " من VOLK، لوكال براند ملابس شبابي رجالي مصري. " : " from VOLK, an Egyptian local menswear brand. ") +
+      (S.pick(P.fabric).indexOf("[") < 0 ? S.pick(P.fabric) + " · " : "") + money(P.price) + (ar ? ". توصيل لكل مصر والدفع عند الاستلام." : ". Delivery across Egypt, cash on delivery."));
   }
   setTitle();
 
