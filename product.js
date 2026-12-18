@@ -144,6 +144,21 @@
   }
   setTitle();
 
+  /* canonical + language links for this product (one product.html serves every product,
+     so the address with ?p=<id> is set here) */
+  (function () {
+    var base = "https://abdelazizabdo344-bot.github.io/volk-store/", q = "?p=" + encodeURIComponent(P.id);
+    var arU = base + "product.html" + q, enU = base + "en-product.html" + q, own = ar ? arU : enU;
+    var head = document.head, c = head.querySelector('link[rel="canonical"]');
+    if (!c) { c = document.createElement("link"); c.rel = "canonical"; head.appendChild(c); }
+    c.href = own;
+    var la = head.querySelector('link[rel="alternate"][hreflang="ar"]'), le = head.querySelector('link[rel="alternate"][hreflang="en"]');
+    if (la) la.href = arU;
+    if (le) le.href = enU;
+    var og = head.querySelector('meta[property="og:url"]');
+    if (og) og.setAttribute("content", own);
+  })();
+
   /* ---------- gallery dots ---------- */
   var slides = root.querySelector(".vp-slides"), dots = root.querySelector(".vp-dots");
   function drawDots() {
