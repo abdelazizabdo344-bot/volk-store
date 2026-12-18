@@ -102,7 +102,7 @@
     var badge = p.preorder ? (ar ? "طلب مسبق" : "Pre-order") : p.was > p.price ? (ar ? "وفّر " : "Save ") + money(p.was - p.price) : "";
     return '<article class="card group relative vk-card" data-cat="' + esc(p.cat) + '" data-mood="' + esc(p.mood || "") + '" data-p="' + esc(p.id) + '">' +
       '<a class="block" href="' + productUrl(p) + '"><div class="card-media relative aspect-[3/4] overflow-hidden bg-bone">' +
-      '<img src="' + esc(ph[0] || "") + '" alt="' + esc(title(p)) + '" width="900" height="1200" loading="lazy" decoding="async" class="primary absolute inset-0 size-full object-cover">' +
+      '<img src="' + esc(ph[0] || "") + '" alt="' + esc(ar ? p.ar + (c.ar ? " " + c.ar : "") + " من VOLK" : title(p) + " from VOLK") + '" width="900" height="1200" loading="lazy" decoding="async" class="primary absolute inset-0 size-full object-cover">' +
       (ph[1] ? '<img src="' + esc(ph[1]) + '" alt="" loading="lazy" decoding="async" class="secondary absolute inset-0 size-full object-cover opacity-0">' : "") +
       (badge ? '<span class="vk-badge num">' + esc(badge) + "</span>" : "") + "</div>" +
       '<div class="vk-card-b"><h3 class="vk-pname">' + esc(title(p)) + "</h3>" + (ar ? '<p class="vk-par">' + esc(p.ar) + "</p>" : "") +

@@ -62,7 +62,7 @@
   /* ---------- markup ---------- */
   function photos(c) {
     return (c.photos || []).map(function (src, i) {
-      return '<div class="vp-shot"><img src="' + esc(src) + '" alt="' + (i ? "" : esc(S.title(P, c))) + '" ' + (i ? 'loading="lazy"' : 'loading="eager" fetchpriority="high"') + ' decoding="async"></div>';
+      return '<div class="vp-shot"><img src="' + esc(src) + '" alt="' + (i ? "" : esc(ar ? P.ar + (c.ar ? " " + c.ar : "") + " من VOLK" : S.title(P, c) + " from VOLK")) + '" ' + (i ? 'loading="lazy"' : 'loading="eager" fetchpriority="high"') + ' decoding="async"></div>';
     }).join("");
   }
   var save = P.was > P.price ? P.was - P.price : 0;
@@ -137,10 +137,14 @@
 
   /* page title and description */
   function setTitle() {
-    document.title = S.title(P, color) + (ar ? " | " + P.ar : "") + " | VOLK";
+    /* search words per category (SEO sheet); the visible name stays as it is */
+    var KW = ar ? { hoodies: "هودي رجالي تقيل", tees: "تيشيرت رجالي", shirts: "قميص رجالي" } : { hoodies: "men's heavy hoodie", tees: "men's tee", shirts: "men's shirt" };
+    var kw = KW[P.cat] || "", nameAr = P.ar + (color.ar ? " " + color.ar : "");
+    document.title = ar ? nameAr + (kw ? " | " + kw : "") + " | VOLK" : S.title(P, color) + (kw ? " | " + kw + ", Egypt" : "") + " | VOLK";
     var md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute("content", S.title(P, color) + (ar ? " من VOLK، لوكال براند ملابس شبابي رجالي مصري. " : " from VOLK, an Egyptian local menswear brand. ") +
-      (S.pick(P.fabric).indexOf("[") < 0 ? S.pick(P.fabric) + " · " : "") + money(P.price) + (ar ? ". توصيل لكل مصر والدفع عند الاستلام." : ". Delivery across Egypt, cash on delivery."));
+    if (md) md.setAttribute("content", (ar ? nameAr + " من VOLK، لوكال براند ملابس شبابي رجالي مصري. " : S.title(P, color) + " from VOLK, a local brand from Egypt. ") +
+      (S.pick(P.fabric).indexOf("[") < 0 ? S.pick(P.fabric) + " · " : "") +
+      (ar ? (P.cat === "hoodies" ? "سعر الهودي " : "السعر ") : "Price ") + money(P.price) + (ar ? ". توصيل لكل مصر والدفع عند الاستلام." : ". Delivery across Egypt, cash on delivery."));
   }
   setTitle();
 

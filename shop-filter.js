@@ -32,11 +32,11 @@
   if (h1) h1.textContent = name;
   /* search titles and descriptions per category (keywords from the SEO sheet) */
   var SEO = ar ? {
-    hoodies: { t: "هوديز رجالي تقيلة | لوكال براند مصري VOLK", d: "هوديز رجالي تقيلة وساده من VOLK، براند ملابس مصري. اختار مقاسك من دليل المقاسات، توصيل لكل مصر، والدفع عند الاستلام.",
+    hoodies: { t: "هوديز رجالي تقيلة | لوكال براند مصري VOLK", d: "هوديز رجالي تقيلة وساده، هودي رجالي اسود ورمادي، من VOLK، لوكال براند هودي مصري. اختار مقاسك من دليل المقاسات، توصيل لكل مصر، والدفع عند الاستلام.",
       intro: 'هوديز VOLK تقيلة وساده، بألوان أساسية وقصّات بسيطة. مش متأكد من مقاسك؟ شوف <a class="link-draw" href="size-guide.html">دليل مقاسات الهودي</a>.' },
     tees: { t: "تيشيرتات رجالي | لوكال براند مصري VOLK", d: "تيشيرتات رجالي من VOLK، براند ملابس مصري بستايل بسيط. توصيل لكل مصر والدفع عند الاستلام." }
   } : {
-    hoodies: { t: "Men's heavy hoodies | VOLK, Egyptian local brand", d: "Heavy, plain men's hoodies from VOLK, an Egyptian local brand. Pick your size with the size guide, delivery across Egypt, cash on delivery.",
+    hoodies: { t: "Men's heavy hoodies in Egypt online | VOLK local brand", d: "Heavy, plain men's hoodies from VOLK, an Egyptian local brand. Pick your size with the size guide, delivery across Egypt, cash on delivery.",
       intro: 'VOLK hoodies are heavy and plain, in core colours and simple cuts. Not sure of your size? See the <a class="link-draw" href="en-size-guide.html">hoodie size guide</a>.' },
     tees: { t: "Men's tees | VOLK, Egyptian local brand", d: "Men's tees from VOLK, an Egyptian local brand with a simple style. Delivery across Egypt, cash on delivery." }
   };
