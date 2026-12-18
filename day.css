@@ -1,0 +1,159 @@
+/* ==========================================================
+   Day mode (bulb lit): warm off-white ground, black text.
+   Loaded last on every page, right after volk.css.
+   Every rule here sits under html:not([data-theme="dark"]),
+   so night mode (html[data-theme="dark"]) is not touched at all.
+   The day colours live in the --day-* variables below; the rest
+   of the file only points the site's own variables at them.
+   ========================================================== */
+:root{
+  --day-bg:#F4F1EA;          /* page ground: warm off-white */
+  --day-bg-rgb:244 241 234;  /* same colour, for see-through fades */
+  --day-ink:#111111;         /* text */
+  --day-ink-rgb:17 17 17;
+  --day-card:#FFFFFF;        /* cards */
+  --day-panel:#FAF8F3;       /* panels, drawers, bars */
+  --day-line:#E2DDD2;        /* thin borders */
+  --day-line-strong:#CFC8BA; /* borders of things you tap (sizes, fields) */
+  --day-muted:#5E5B55;       /* secondary text */
+  --day-btn:#111111;         /* black buttons stay black */
+  --day-btn-ink:#FFFFFF;     /* with white text */
+  --day-accent:#7A6330;      /* links: the dark gold the light pages already use */
+}
+
+/* ---------- 1) the whole page takes the day palette ---------- */
+html:not([data-theme="dark"]),
+html:not([data-theme="dark"]) :is(.vt, main>section.bg-bone, main:not(:has(>section.vh))){
+  --bg:var(--day-bg); --surface:var(--day-panel); --surface-2:var(--day-card);
+  --ink:var(--day-ink); --muted:var(--day-muted); --line:var(--day-line); --paper:var(--day-bg);
+  --color-paper:var(--day-bg); --color-bone:var(--day-panel); --color-ink:var(--day-ink); --color-ink-2:#2A2A2A;
+  --color-line:var(--day-line); --color-mute:var(--day-muted); --color-white:var(--day-card);
+  --vk-hair:var(--day-line);
+  --accent:var(--day-accent);
+  /* VOLK word in dark silver, as on the light pages */
+  --vm1:#2a2a2a;--vm2:#8f8f8f;--vm3:#1c1c1c;--vm4:#6e6e6e;--vm5:#2e2e2e;
+  color-scheme:light;
+}
+html:not([data-theme="dark"]),
+html:not([data-theme="dark"]) body{background:var(--day-bg);color:var(--day-ink)}
+html:not([data-theme="dark"]) :is(.vt, main>section.bg-bone, main:not(:has(>section.vh))){background:var(--day-bg)!important;color:var(--day-ink)}
+
+/* ---------- 2) header and the moving top bar ---------- */
+html:not([data-theme="dark"]) header.vk-header{
+  --bg:var(--day-bg);--surface:var(--day-bg);--ink:var(--day-ink);--muted:var(--day-muted);--line:var(--day-line);
+  --color-paper:var(--day-bg);--color-ink:var(--day-ink);--color-line:var(--day-line);--color-mute:var(--day-muted);
+  background:rgb(var(--day-bg-rgb)/.94)!important;color:var(--day-ink);
+  border-bottom:1px solid var(--day-line)!important}
+html:not([data-theme="dark"]) header .link-draw:hover{color:var(--day-ink)}
+html:not([data-theme="dark"]) header .bump,
+html:not([data-theme="dark"]) header button[aria-label*="("] span.rounded-full{color:var(--day-ink)!important;border-color:var(--day-ink)}
+html:not([data-theme="dark"]) .vb{background:var(--day-panel);color:var(--day-ink);border-bottom:1px solid var(--day-line)}
+
+/* ---------- 3) buttons: black stays black with white text ---------- */
+html:not([data-theme="dark"]) .btn-solid,
+html:not([data-theme="dark"]) .btn-light{background:var(--day-btn);color:var(--day-btn-ink);border-color:var(--day-btn)}
+html:not([data-theme="dark"]) .btn-solid:hover:not(:disabled){background:#2A2A2A;color:var(--day-btn-ink)}
+html:not([data-theme="dark"]) .btn-light:hover{background:transparent;color:var(--day-ink);border-color:var(--day-ink)}
+html:not([data-theme="dark"]) .btn-ghost{color:var(--day-ink);border-color:var(--day-ink)}
+html:not([data-theme="dark"]) .btn-ghost:hover:not(:disabled){background:var(--day-btn);color:var(--day-btn-ink);border-color:var(--day-btn)}
+html:not([data-theme="dark"]) .bg-ink:not(.on-dark){background-color:var(--day-btn)}
+html:not([data-theme="dark"]) .bg-ink.text-paper:not(.on-dark){color:var(--day-btn-ink)}
+html:not([data-theme="dark"]) .chip[aria-checked="true"],
+html:not([data-theme="dark"]) .chip[aria-pressed="true"]{background:var(--day-btn);color:var(--day-btn-ink);border-color:var(--day-btn)}
+
+/* fields and things you tap: white with a visible border */
+html:not([data-theme="dark"]) .field{background:var(--day-card)!important;color:var(--day-ink);border-color:var(--day-line-strong)}
+html:not([data-theme="dark"]) .field:focus{border-color:var(--day-ink)}
+html:not([data-theme="dark"]) .chip{border-color:var(--day-line-strong)}
+html:not([data-theme="dark"]) :is(.vp-sizes button,.vp-ladder button,.vp-qty,.vkc-qty,.vkc-gov){border-color:var(--day-line-strong)}
+html:not([data-theme="dark"]) .vp-sizes button[aria-checked="true"]{background:var(--day-btn);color:var(--day-btn-ink);border-color:var(--day-btn)}
+html:not([data-theme="dark"]) .vp-ladder button[aria-checked="true"]{background:var(--day-card);box-shadow:inset 0 0 0 1px var(--day-ink)}
+html:not([data-theme="dark"]) select.field option{background:var(--day-card);color:var(--day-ink)}
+
+/* ---------- 4) hero: off-white around the photo, black headline ---------- */
+html:not([data-theme="dark"]) .vh{
+  --color-ink:var(--day-bg);--color-paper:var(--day-ink);--color-bone:var(--day-panel);
+  --color-line:var(--day-line);--color-mute:var(--day-muted);
+  background:var(--day-bg)!important;color:var(--day-ink)}
+html:not([data-theme="dark"]) .vh-media{background:var(--day-bg)}
+html:not([data-theme="dark"]) .vh-shade{background:linear-gradient(to top,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/.85) 10%,rgb(var(--day-bg-rgb)/0) 30%)}
+@media (min-width:40rem) and (max-width:63.99rem){
+  html:not([data-theme="dark"]) .vh-shade{background:linear-gradient(to right,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/0) 14%,rgb(var(--day-bg-rgb)/0) 86%,var(--day-bg) 100%),linear-gradient(to top,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/.85) 10%,rgb(var(--day-bg-rgb)/0) 30%)}
+}
+@media (min-width:64rem){
+  html:not([data-theme="dark"]) .vh-shade{background:linear-gradient(to right,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/.55) 16%,rgb(var(--day-bg-rgb)/0) 40%),linear-gradient(to top,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/0) 22%),linear-gradient(to bottom,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/0) 10%)}
+}
+html:not([data-theme="dark"]) .vh h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--day-ink);-webkit-text-fill-color:var(--day-ink);filter:none}
+html:not([data-theme="dark"]) .vh-swoosh{filter:brightness(.18)}
+html:not([data-theme="dark"]) .vh p{color:rgb(var(--day-ink-rgb)/.78)}
+html:not([data-theme="dark"]) .vh-lock{color:var(--day-ink)}
+html:not([data-theme="dark"]) .vh-lock p{color:var(--day-muted)}
+html:not([data-theme="dark"]) .vh-lock-row>span{background:linear-gradient(to var(--vl,right),rgb(var(--day-ink-rgb)/0),rgb(var(--day-ink-rgb)/.5))}
+/* the VK mark under the hero: the same dark mark the header uses by day */
+html:not([data-theme="dark"]) .vh-vk{content:url("assets/vk-mark-dark.webp?v=2");filter:none}
+
+/* ---------- 5) product cards and other cards ---------- */
+html:not([data-theme="dark"]) .card .card-media{background:var(--day-card);border-color:var(--day-line)}
+html:not([data-theme="dark"]) .card{color:var(--day-ink)}
+html:not([data-theme="dark"]) .card .rounded-full.size-3{outline-color:var(--day-line-strong)}
+/* "coming soon" category tiles become white cards */
+html:not([data-theme="dark"]) .vc-soon{
+  --bg:var(--day-card);--surface:var(--day-card);--ink:var(--day-ink);--muted:var(--day-muted);--line:var(--day-line);
+  background:var(--day-card)!important;color:var(--day-ink)!important;border:1px solid var(--day-line)}
+html:not([data-theme="dark"]) .vc-soon .vc-t{color:var(--day-muted)!important}
+html:not([data-theme="dark"]) .vc-soon .vc-badge{background:var(--day-panel)!important;color:var(--day-ink);border-color:var(--day-line)!important}
+html:not([data-theme="dark"]) .vc-soon .vc-wm{content:url("assets/vk-mark-dark.webp?v=2");opacity:.12}
+/* photo tiles (categories, moods) keep their photo with the dark fade so the white text stays readable */
+
+/* ---------- 6) logo-clip section: text sits on off-white ---------- */
+html:not([data-theme="dark"]) .vbg{
+  --color-ink:var(--day-bg);--color-paper:var(--day-ink);--color-line:var(--day-line);--color-mute:var(--day-muted);
+  background:var(--day-bg);color:var(--day-ink)}
+html:not([data-theme="dark"]) .vbg-shade{background:linear-gradient(to left,rgb(var(--day-bg-rgb)/.96) 0%,rgb(var(--day-bg-rgb)/.7) 36%,rgb(var(--day-bg-rgb)/0) 58%)}
+html:not([data-theme="dark"]) [dir="ltr"] .vbg-shade{background:linear-gradient(to right,rgb(var(--day-bg-rgb)/.96) 0%,rgb(var(--day-bg-rgb)/.7) 36%,rgb(var(--day-bg-rgb)/0) 58%)}
+@media (max-width:47.99rem){
+  html:not([data-theme="dark"]) .vbg-shade,
+  html:not([data-theme="dark"]) [dir="ltr"] .vbg-shade{background:linear-gradient(to top,var(--day-bg) 0%,rgb(var(--day-bg-rgb)/.55) 18%,rgb(var(--day-bg-rgb)/0) 34%)}
+}
+html:not([data-theme="dark"]) .vbg h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--day-ink);-webkit-text-fill-color:var(--day-ink);filter:none}
+html:not([data-theme="dark"]) .vbg .vb-text p{color:rgb(var(--day-ink-rgb)/.8)}
+html:not([data-theme="dark"]) .vbg .vb-text a{color:var(--day-ink)}
+
+/* ---------- 7) footer: off-white like the page ---------- */
+html:not([data-theme="dark"]) footer.on-dark{
+  --bg:var(--day-bg);--ink:var(--day-ink);--muted:var(--day-muted);--line:var(--day-line);
+  --color-ink:var(--day-bg);--color-paper:var(--day-ink);--color-bone:var(--day-panel);
+  --color-line:var(--day-line);--color-mute:var(--day-muted);
+  --vm1:#2a2a2a;--vm2:#8f8f8f;--vm3:#1c1c1c;--vm4:#6e6e6e;--vm5:#2e2e2e;
+  background:var(--day-bg)!important;color:var(--day-ink);border-top:1px solid var(--day-line)}
+html:not([data-theme="dark"]) footer svg.volk-metal{filter:none}
+html:not([data-theme="dark"]) footer svg.volk-metal-faint{opacity:.1}
+html:not([data-theme="dark"]) footer .link-draw:hover{color:var(--day-accent)}
+
+/* ---------- 8) menu, cart drawer, size guide, product bar ---------- */
+html:not([data-theme="dark"]) .vm-panel{--vm-black:var(--day-ink);--vm-off:var(--day-panel);background:var(--day-bg);color:var(--day-ink)}
+html:not([data-theme="dark"]) .vm-top{border-bottom-color:var(--day-line)}
+html:not([data-theme="dark"]) .vm-cats a,
+html:not([data-theme="dark"]) .vm-cats a svg{color:var(--day-ink)}
+html:not([data-theme="dark"]) .vm-cats li+li a{border-top-color:var(--day-line)}
+html:not([data-theme="dark"]) .vm-cats a:hover,
+html:not([data-theme="dark"]) .vm-cats a:active,
+html:not([data-theme="dark"]) .vm-cats a:focus-visible{background:rgb(var(--day-ink-rgb)/.05)}
+html:not([data-theme="dark"]) .vm-more{border-top:1px solid var(--day-line)}
+html:not([data-theme="dark"]) .vm-more li+li a{border-top-color:var(--day-line)}
+
+html:not([data-theme="dark"]) .vkc-panel{--vkc-black:var(--day-btn);--vkc-off:var(--day-panel);background:var(--day-panel);color:var(--day-ink)}
+html:not([data-theme="dark"]) .vkc-top{background:var(--day-bg);color:var(--day-ink);border-bottom:1px solid var(--day-line)}
+html:not([data-theme="dark"]) .vkc-solid{color:var(--day-btn-ink)}
+html:not([data-theme="dark"]) :is(.vkc-line,.vkc-foot){border-color:var(--day-line)}
+html:not([data-theme="dark"]) :is(.vkc-dl,.vkc-total){border-top-color:var(--day-line)}
+html:not([data-theme="dark"]) .vkc-track{background:var(--day-line)!important}
+html:not([data-theme="dark"]) .vkc-track .vkc-fill{background:var(--day-btn)!important}
+
+html:not([data-theme="dark"]) .sg{background:var(--day-panel);color:var(--day-ink)}
+html:not([data-theme="dark"]) .vp-bar{background:var(--day-panel);color:var(--day-ink);border-top-color:var(--day-line)}
+html:not([data-theme="dark"]) .vp-bar .btn{background:var(--day-btn);color:var(--day-btn-ink);border-color:var(--day-btn)}
+html:not([data-theme="dark"]) .buy-bar{background:var(--day-panel);border-top-color:var(--day-line)}
+html:not([data-theme="dark"]) .drawer,
+html:not([data-theme="dark"]) .size-sheet{background:var(--day-panel)!important;color:var(--day-ink)}
+html:not([data-theme="dark"]) .vp-shot{background:var(--day-card)}
