@@ -268,4 +268,4 @@ footer.on-dark{position:relative;z-index:1}
 .vk-lang:hover span,.vk-lang:focus-visible span{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .vk-lang:focus-visible{outline:none}
 .vk-lang:focus-visible span{outline:2px solid currentColor;outline-offset:2px}
-@media (max-width:26rem){.vk-end{gap:0}.vk-end>a:not(.vk-lang),.vk-end>button{min-width:38px}.vk-end>a.vk-lang{padding:0 .15rem}}
+@media (max-width:26rem){.vk-end{gap:0}.vk-end>a:not(.vk-lang),.vk-end>button{min-width:36px}.vk-end>a.vk-lang{padding:0 .15rem}.vk-lang span{min-width:28px;padding:0 .3rem}}
