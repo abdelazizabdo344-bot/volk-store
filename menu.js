@@ -13,7 +13,7 @@
   var desk = document.querySelectorAll('header nav[aria-label] a');
   var langA = document.querySelector("header .vk-end a[hreflang]");
   var langHref = langA && langA.getAttribute("href") !== "#" ? langA.getAttribute("href") : T.other;
-  var langText = langA ? langA.textContent.trim() : ar ? "English" : "عربي";
+  var langText = langA ? (langA.getAttribute("title") || langA.textContent.trim()) : ar ? "English" : "العربية";
 
   function el(tag, attrs, html) {
     var e = document.createElement(tag);

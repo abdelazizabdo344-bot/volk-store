@@ -261,3 +261,11 @@ footer.on-dark{position:relative;z-index:1}
 /* keep the slow hero zoom inside its own frame */
 .vh-media,.vh-media picture{overflow:hidden}
 @media (min-width:64rem){.vk-start>button.lg\:hidden{display:none}}
+/* language shortcut in the top bar (EN / عربي), shown on every screen size; follows day and night through currentColor */
+.vk-end>a.vk-lang{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:0 .3rem;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.vk-lang span{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:30px;padding:0 .45rem;border:1px solid currentColor;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.06em;line-height:1;opacity:.85;transition:opacity .2s ease,background-color .2s ease,color .2s ease}
+.vk-lang[lang="ar"] span{letter-spacing:0;font-size:.78rem}
+.vk-lang:hover span,.vk-lang:focus-visible span{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.vk-lang:focus-visible{outline:none}
+.vk-lang:focus-visible span{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:26rem){.vk-end{gap:0}.vk-end>a:not(.vk-lang),.vk-end>button{min-width:38px}.vk-end>a.vk-lang{padding:0 .15rem}}
