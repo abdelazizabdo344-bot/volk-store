@@ -139,6 +139,145 @@
     }).join("");
   });
 
+  /* ---------- search: header button overlay + shop page filter (Arabic and English) ---------- */
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/\s+/g, " ").trim();
+  }
+  var SYN = {
+    "هودي": ["هودي", "hoodie", "hoodies"], "hoodie": ["هودي", "hoodie", "hoodies"], "hoodies": ["هودي", "hoodie", "hoodies"],
+    "سويتشيرت": ["سويتشيرت", "sweatshirt"], "sweatshirt": ["سويتشيرت", "sweatshirt"],
+    "تيشيرت": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"], "تيشرت": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
+    "tee": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"], "t-shirt": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
+    "tshirt": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
+    "قميص": ["قميص", "shirt", "shirts"], "shirt": ["قميص", "shirt", "shirts"], "shirts": ["قميص", "shirt", "shirts"],
+    "اسود": ["اسود", "black"], "black": ["اسود", "black"],
+    "ابيض": ["ابيض", "white"], "white": ["ابيض", "white"],
+    "رمادي": ["رمادي", "grey", "gray"], "grey": ["رمادي", "grey", "gray"], "gray": ["رمادي", "grey", "gray"],
+    "تقيل": ["تقيل", "heavy"], "heavy": ["تقيل", "heavy"],
+    "بوكسي": ["بوكسي", "boxy"], "boxy": ["بوكسي", "boxy"],
+    "اكسفورد": ["اكسفورد", "oxford"], "oxford": ["اكسفورد", "oxford"]
+  };
+  var CAT_WORDS = {
+    hoodies: "هودي هوديز سويتشيرت hoodie hoodies sweatshirt",
+    tees: "تيشيرت تيشرت tee t-shirt tshirt",
+    shirts: "قميص قمصان shirt shirts"
+  };
+  function haystack(p) {
+    return norm([p.id, p.name, p.ar, p.cat, CAT_WORDS[p.cat] || "",
+      (p.colors || []).map(function (c) { return c.en + " " + c.ar; }).join(" ")].join(" "));
+  }
+  function matches(p, query) {
+    var q = norm(query);
+    if (!q) return true;
+    var hay = haystack(p);
+    return q.split(" ").every(function (tok) {
+      var alts = SYN[tok] || [tok];
+      return alts.some(function (a) {
+        a = norm(a);
+        /* Latin words match whole words (so "tee"/"tshirt" don't match inside "sweatshirt") */
+        if (/[a-z]/.test(a)) return hay.split(/[^a-z0-9]+/).some(function (t) {
+          return t === a || (a.length >= 4 && t.indexOf(a) === 0);
+        });
+        return hay.indexOf(a) >= 0;
+      });
+    });
+  }
+  function searchProducts(query) {
+    return PRODUCTS.filter(function (p) { return matches(p, query); });
+  }
+
+  /* shop page: the search box filters the cards already on the page, keeping the category filter */
+  var shopInput = document.querySelector('main input[type="search"]');
+  if (shopInput) {
+    var baseDisplay = null, noMsg = null;
+    shopInput.addEventListener("input", function () {
+      var cards = document.querySelectorAll("main article[data-cat]");
+      if (!baseDisplay) {
+        baseDisplay = [];
+        cards.forEach(function (a) { baseDisplay.push(a.style.display); });
+      }
+      var shown = 0;
+      cards.forEach(function (a, i) {
+        var p = null;
+        PRODUCTS.forEach(function (x) { if (x.id === a.getAttribute("data-p")) p = x; });
+        var on = baseDisplay[i] !== "none" && (!p || matches(p, shopInput.value));
+        a.style.display = on ? "" : "none";
+        if (on) shown++;
+      });
+      var countEl = document.querySelector("main p[aria-live]");
+      if (countEl) countEl.textContent = ar
+        ? (shown === 1 ? "قطعة واحدة" : shown === 2 ? "قطعتين" : fmt(shown) + " قطع")
+        : shown + (shown === 1 ? " piece" : " pieces");
+      if (!shown && cards.length) {
+        if (!noMsg) {
+          noMsg = document.createElement("p");
+          noMsg.className = "mt-6 text-mute";
+          noMsg.textContent = ar ? "مفيش قطع مطابقة لبحثك." : "No pieces match your search.";
+          cards[0].parentNode.parentNode.insertBefore(noMsg, cards[0].parentNode.nextSibling);
+        }
+        noMsg.hidden = false;
+      } else if (noMsg) noMsg.hidden = true;
+    });
+  }
+
+  /* header search button: opens a small overlay with live results */
+  var searchBtn = document.querySelector('header button[aria-label="بحث"], header button[aria-label="Search"]');
+  if (searchBtn && PRODUCTS.length) {
+    searchBtn.setAttribute("type", "button");
+    searchBtn.setAttribute("aria-haspopup", "dialog");
+    searchBtn.setAttribute("aria-expanded", "false");
+    var overlay = document.createElement("div");
+    overlay.className = "vk-search";
+    overlay.hidden = true;
+    overlay.innerHTML =
+      '<div class="vk-search-shade" aria-hidden="true"></div>' +
+      '<div class="vk-search-panel" role="dialog" aria-modal="true" aria-label="' + (ar ? "بحث" : "Search") + '">' +
+        '<div class="vk-search-row">' +
+          '<input type="search" class="vk-search-input" placeholder="' +
+            (ar ? "دوّر على تيشيرت، هودي، قميص…" : "Search tees, hoodies, shirts…") +
+            '" aria-label="' + (ar ? "بحث" : "Search") + '">' +
+          '<button type="button" class="vk-search-x" aria-label="' + (ar ? "إغلاق" : "Close") + '">×</button>' +
+        "</div>" +
+        '<div class="vk-search-results" role="listbox"></div>' +
+      "</div>";
+    document.body.appendChild(overlay);
+    var sInput = overlay.querySelector(".vk-search-input");
+    var sResults = overlay.querySelector(".vk-search-results");
+    function renderResults() {
+      var list = searchProducts(sInput.value);
+      sResults.innerHTML = list.length ? list.map(function (p) {
+        var c = p.colors[0] || {}, ph = (c.photos || [])[0] || "";
+        return '<a class="vk-search-item" role="option" href="' + productUrl(p) + '">' +
+          (ph ? '<img src="' + esc(ph) + '" alt="" width="54" height="72" loading="lazy">' : "") +
+          '<span class="vk-search-meta"><span class="vk-search-name">' + esc(ar ? p.ar : title(p)) + "</span>" +
+          (ar ? '<span class="vk-search-sub">' + esc(title(p)) + "</span>" : "") + "</span>" +
+          '<span class="vk-search-price num">' + money(p.price) + "</span></a>";
+      }).join("") : '<p class="vk-search-none">' + (ar ? "مفيش قطع مطابقة لبحثك." : "No pieces match your search.") + "</p>";
+    }
+    function openSearch() {
+      overlay.hidden = false;
+      searchBtn.setAttribute("aria-expanded", "true");
+      renderResults();
+      sInput.focus();
+    }
+    function closeSearch() {
+      overlay.hidden = true;
+      searchBtn.setAttribute("aria-expanded", "false");
+      searchBtn.focus({ preventScroll: true });
+    }
+    searchBtn.addEventListener("click", openSearch);
+    overlay.querySelector(".vk-search-shade").addEventListener("click", closeSearch);
+    overlay.querySelector(".vk-search-x").addEventListener("click", closeSearch);
+    sInput.addEventListener("input", renderResults);
+    document.addEventListener("keydown", function (e) {
+      if (!overlay.hidden && e.key === "Escape") closeSearch();
+    });
+  }
+
   W.VolkSite = { money: money, fmt: fmt, esc: esc, pick: pick, minFee: minFee, days: days, waLink: waLink, waIcon: waIcon, localPhone: localPhone,
     productUrl: productUrl, title: title, card: card, lang: L, free: FREE, ret: RET };
 })();

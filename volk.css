@@ -49,7 +49,28 @@ html[lang="en"] .vb-unit span{font-family:var(--vk-serif);text-transform:upperca
 html[data-theme="dark"] .vk-wa{background:var(--vk-off);color:var(--vk-black);border-color:var(--vk-off)}
 html.vp-bar-on .vk-wa{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media (min-width:64rem){html.vp-bar-on .vk-wa{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
-html.vkc-lock .vk-wa,html:has(.vm:not([hidden])) .vk-wa{visibility:hidden}
+html.vkc-lock .vk-wa,html:has(.vm:not([hidden])) .vk-wa,html:has(.vk-search:not([hidden])) .vk-wa{visibility:hidden}
+/* keep the floating button from covering the end of the page on mobile */
+@media (max-width:63.99rem){footer{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- search overlay (header button) ---------- */
+.vk-search{position:fixed;inset:0;z-index:70}
+.vk-search[hidden]{display:none}
+.vk-search-shade{position:absolute;inset:0;background:rgb(0 0 0/.55)}
+.vk-search-panel{position:relative;background:var(--color-paper,#0B0B0B);color:var(--color-ink,#F5F3EF);border-bottom:1px solid var(--color-line,#262626);padding:1rem clamp(1.25rem,5vw,3.5rem) 1.25rem;max-height:85dvh;overflow:auto}
+.vk-search-row{display:flex;align-items:center;gap:.75rem;max-width:44rem;margin-inline:auto}
+.vk-search-input{flex:1;min-width:0;background:transparent;color:inherit;border:1px solid var(--color-line,#262626);padding:.8rem 1rem;font:inherit}
+.vk-search-input:focus{outline:none;border-color:var(--color-ink,#F5F3EF)}
+.vk-search-x{background:none;border:0;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer;padding:.25rem .5rem}
+.vk-search-results{max-width:44rem;margin:1rem auto 0;display:grid}
+.vk-search-item{display:flex;align-items:center;gap:1rem;padding:.65rem .25rem;border-top:1px solid var(--color-line,#262626);color:inherit;text-decoration:none}
+.vk-search-item:hover{background:var(--color-bone,#131313)}
+.vk-search-item img{width:54px;height:72px;object-fit:cover;flex:none}
+.vk-search-meta{display:grid;gap:.15rem;flex:1;min-width:0}
+.vk-search-name{font-weight:600}
+.vk-search-sub{font-size:.82rem;color:var(--color-mute,#8A8A8A)}
+.vk-search-price{font-weight:600;white-space:nowrap}
+.vk-search-none{color:var(--color-mute,#8A8A8A);padding:1rem .25rem}
 
 /* ---------- product cards ---------- */
 .vk-card .card-media{border:1px solid transparent}
