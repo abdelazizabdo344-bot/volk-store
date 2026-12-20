@@ -1,0 +1,25 @@
+/* VOLK account page: sign in / sign up (account.js) */
+#acct .ac-box{margin-top:2rem;max-width:28rem;display:grid;gap:1rem}
+#acct .ac-google{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%}
+#acct .ac-g{width:1.2rem;height:1.2rem;flex:none}
+#acct .ac-or{display:flex;align-items:center;gap:.75rem;margin:.25rem 0 0;font-size:.85rem;color:var(--color-mute)}
+#acct .ac-or::before,#acct .ac-or::after{content:"";flex:1;height:1px;background:var(--vk-hair)}
+#acct .ac-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--vk-hair)}
+#acct .ac-tabs button{padding:.7rem .5rem;font-weight:600;font-size:.95rem;color:var(--color-mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+#acct .ac-tabs button[aria-selected="true"]{color:inherit;border-bottom-color:currentColor}
+#acct form{display:grid;gap:1rem}
+#acct .ac-f .field{width:100%}
+#acct .ac-hint{margin:.3rem 0 0;font-size:.78rem;color:var(--color-mute);line-height:1.5}
+#acct .ac-err{margin:.3rem 0 0;font-size:.82rem;font-weight:600;color:var(--color-danger,#b3261e);min-height:0}
+#acct .ac-err:empty{display:none}
+#acct .ac-forgot{justify-self:start;font-size:.85rem}
+#acct .ac-off{margin-top:1.25rem;padding:.9rem 1.1rem;border:1px solid var(--vk-hair);font-size:.92rem}
+#acct button:disabled{opacity:.5;cursor:not-allowed}
+#acct .ac-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#acct .ac-outbtn{font-size:.9rem;padding-bottom:.6rem}
+#acct .ac-order{margin-top:1rem;padding:1.1rem 1.25rem;border:1px solid var(--vk-hair)}
+#acct .ac-o-h{margin:0;font-weight:700}
+#acct .ac-order dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin:.75rem 0 0}
+#acct .ac-order dt{font-size:.8rem;color:var(--color-mute)}
+#acct .ac-order dd{margin:0;font-weight:700}
+#acct .ac-order ul{list-style:none;padding:0;margin:.75rem 0 0;font-size:.9rem}

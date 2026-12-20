@@ -53,3 +53,14 @@ var SHIPPING_BY_GOVERNORATE = [
   { id: "north-sinai",  ar: "شمال سيناء",     en: "North Sinai",    fee: 130 },
   { id: "south-sinai",  ar: "جنوب سيناء",     en: "South Sinai",    fee: 130 }
 ];
+
+/* Customer sign-in (account page). Filled in once the Firebase project exists.
+   firebase: the "firebaseConfig" values from Firebase > Project settings > Your apps > Web app.
+             These values are public by design (every Firebase website shows them); they are not passwords.
+   sheetUrl: the /exec link of the "VOLK customers" Apps Script, so each new sign-up is added to the sheet
+             (name, mobile or email, how they signed up, time). Passwords never go to the sheet.
+   While apiKey is empty, the account page shows the sign-in forms switched off. */
+var VOLK_AUTH = {
+  firebase: { apiKey: "", authDomain: "", projectId: "", appId: "" },
+  sheetUrl: ""
+};
