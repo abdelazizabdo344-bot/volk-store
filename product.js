@@ -15,7 +15,7 @@
   if (!P) return;
 
   var T = ar ? {
-    home: "الرئيسية", cats: { tees: "تيشيرتات", hoodies: "هوديز وسويتشيرتات", shirts: "قمصان" }, shop: "shop.html", checkout: "checkout.html",
+    home: "الرئيسية", cats: { tees: "تيشيرتات", hoodies: "هوديز وسويتشيرتات" }, shop: "shop.html", checkout: "checkout.html",
     save: "وفّر", ship: function (m, d) { return "الشحن يبدأ من " + m + " — التوصيل " + d + " أيام عمل — الدفع عند الاستلام"; },
     color: "اللون", size: "المقاس", guide: "دليل المقاس", pick: "اختار المقاس الأول", soldout: "خلص",
     ladder: "كل ما تاخد أكتر، القطعة بتقل", piece: function (n) { return n === 1 ? "قطعة" : n === 2 ? "قطعتين" : fmt(n) + " قطع"; }, each: "للقطعة",
@@ -30,7 +30,7 @@
       chest: "الصدر", length: "الطول", close: "اقفل",
       msg: function (n, u) { return "أهلاً VOLK، محتاج مساعدة في مقاس " + n + "\n" + u; } }
   } : {
-    home: "Home", cats: { tees: "T-Shirts", hoodies: "Hoodies & Sweatshirts", shirts: "Shirts" }, shop: "en-shop.html", checkout: "en-checkout.html",
+    home: "Home", cats: { tees: "T-Shirts", hoodies: "Hoodies & Sweatshirts" }, shop: "en-shop.html", checkout: "en-checkout.html",
     save: "Save", ship: function (m, d) { return "Shipping from " + m + " — Delivery in " + d + " working days — Cash on delivery"; },
     color: "Colour", size: "Size", guide: "Size guide", pick: "Choose a size first", soldout: "sold out",
     ladder: "The more you take, the less each piece costs", piece: function (n) { return n === 1 ? "1 piece" : n + " pieces"; }, each: "each",
@@ -138,7 +138,7 @@
   /* page title and description */
   function setTitle() {
     /* search words per category (SEO sheet); the visible name stays as it is */
-    var KW = ar ? { hoodies: "هودي رجالي تقيل", tees: "تيشيرت رجالي", shirts: "قميص رجالي" } : { hoodies: "men's heavy hoodie", tees: "men's tee", shirts: "men's shirt" };
+    var KW = ar ? { hoodies: "هودي رجالي تقيل", tees: "تيشيرت رجالي" } : { hoodies: "men's heavy hoodie", tees: "men's tee" };
     var kw = KW[P.cat] || "", nameAr = P.ar + (color.ar ? " " + color.ar : "");
     document.title = ar ? nameAr + (kw ? " | " + kw : "") + " | VOLK" : S.title(P, color) + (kw ? " | " + kw + ", Egypt" : "") + " | VOLK";
     var md = document.querySelector('meta[name="description"]');

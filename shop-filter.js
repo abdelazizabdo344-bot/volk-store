@@ -6,13 +6,13 @@
 (function () {
   var ar = (document.documentElement.getAttribute("lang") || "ar").indexOf("ar") === 0;
   var NAMES = ar
-    ? { new: "الجديد", tees: "تيشيرتات", hoodies: "هوديز وسويتشيرتات", shirts: "قمصان" }
-    : { new: "New in", tees: "T-Shirts", hoodies: "Hoodies & Sweatshirts", shirts: "Shirts" };
+    ? { new: "الجديد", tees: "تيشيرتات", hoodies: "هوديز وسويتشيرتات" }
+    : { new: "New in", tees: "T-Shirts", hoodies: "Hoodies & Sweatshirts" };
   var q = new URLSearchParams(location.search), key = q.get("c"), mood = q.get("m"), attr = "data-cat";
   /* ?m=<mood> comes from the "pick your mood" cards on the home page (VOLK_MOODS in products.js) */
   if (mood) {
     (window.VOLK_MOODS || []).forEach(function (m) { if (m.id === mood) NAMES[mood] = (m[ar ? "ar" : "en"] || m.ar).t; });
-    if (NAMES.hasOwnProperty(mood) && !/^(new|tees|hoodies|shirts)$/.test(mood)) { key = mood; attr = "data-mood"; }
+    if (NAMES.hasOwnProperty(mood) && !/^(new|tees|hoodies)$/.test(mood)) { key = mood; attr = "data-mood"; }
   }
   var cards = document.querySelectorAll("main article[data-cat]");
   function countText(n) { return ar ? (n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n.toLocaleString("ar-EG") + " قطع") : n + (n === 1 ? " piece" : " pieces"); }

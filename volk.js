@@ -153,7 +153,6 @@
     "تيشيرت": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"], "تيشرت": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
     "tee": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"], "t-shirt": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
     "tshirt": ["تيشيرت", "تيشرت", "tee", "t-shirt", "tshirt"],
-    "قميص": ["قميص", "shirt", "shirts"], "shirt": ["قميص", "shirt", "shirts"], "shirts": ["قميص", "shirt", "shirts"],
     "اسود": ["اسود", "black"], "black": ["اسود", "black"],
     "ابيض": ["ابيض", "white"], "white": ["ابيض", "white"],
     "رمادي": ["رمادي", "grey", "gray"], "grey": ["رمادي", "grey", "gray"], "gray": ["رمادي", "grey", "gray"],
@@ -164,7 +163,6 @@
   var CAT_WORDS = {
     hoodies: "هودي هوديز سويتشيرت hoodie hoodies sweatshirt",
     tees: "تيشيرت تيشرت tee t-shirt tshirt",
-    shirts: "قميص قمصان shirt shirts"
   };
   function haystack(p) {
     return norm([p.id, p.name, p.ar, p.cat, CAT_WORDS[p.cat] || "",
@@ -179,7 +177,7 @@
       return alts.some(function (a) {
         a = norm(a);
         /* Latin words match whole words (so "tee"/"tshirt" don't match inside "sweatshirt") */
-        if (/[a-z]/.test(a)) return hay.split(/[^a-z0-9]+/).some(function (t) {
+        if (/[a-z]/.test(a)) return hay.split(/[^a-z0-9-]+/).some(function (t) {
           return t === a || (a.length >= 4 && t.indexOf(a) === 0);
         });
         return hay.indexOf(a) >= 0;
@@ -238,7 +236,7 @@
       '<div class="vk-search-panel" role="dialog" aria-modal="true" aria-label="' + (ar ? "بحث" : "Search") + '">' +
         '<div class="vk-search-row">' +
           '<input type="search" class="vk-search-input" placeholder="' +
-            (ar ? "دوّر على تيشيرت، هودي، قميص…" : "Search tees, hoodies, shirts…") +
+            (ar ? "دوّر على تيشيرت، هودي…" : "Search tees, hoodies…") +
             '" aria-label="' + (ar ? "بحث" : "Search") + '">' +
           '<button type="button" class="vk-search-x" aria-label="' + (ar ? "إغلاق" : "Close") + '">×</button>' +
         "</div>" +

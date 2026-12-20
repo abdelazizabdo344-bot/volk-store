@@ -4,7 +4,7 @@
 
    Fields:
    id        used in the link: product.html?p=<id>. Keep it lowercase, no spaces.
-   cat       tees | hoodies | shirts   (the shop categories)
+   cat       tees | hoodies   (the shop categories)
    mood      which "pick your mood" card it belongs to (see VOLK_MOODS below)
    name      English, lowercase. The colour is added after it: "core hoodie (black)".
    ar        the Arabic name, used under the English one and in descriptions.
@@ -57,18 +57,6 @@ var VOLK_PRODUCTS = [
     ],
     sizes: [["S", true], ["M", true], ["L", true], ["XL", true]],
     fabric: { ar: "قطن [وزن الخامة] جرام", en: "[weight] gsm cotton" },
-    model: { ar: "الموديل طوله [الطول] سم ووزنه [الوزن] كجم ولابس مقاس [المقاس]", en: "Model is [height] cm, [weight] kg, wearing size [size]" },
-    about: { ar: "منتج تجريبي للعرض بس، السعر والصور مش نهائيين.", en: "Sample product for display only; price and photos are not final." }
-  },
-  {
-    id: "oxford-shirt", cat: "shirts", mood: "calm",
-    name: "oxford shirt", ar: "قميص أكسفورد",
-    price: 890, was: 0, tiers: [], preorder: "",
-    colors: [
-      { key: "white", en: "white", ar: "أبيض", hex: "#f2f2f2", photos: ["assets/a16.webp", "assets/a17.webp"] }
-    ],
-    sizes: [["S", true], ["M", true], ["L", true], ["XL", true]],
-    fabric: { ar: "قطن أكسفورد [وزن الخامة] جرام", en: "[weight] gsm oxford cotton" },
     model: { ar: "الموديل طوله [الطول] سم ووزنه [الوزن] كجم ولابس مقاس [المقاس]", en: "Model is [height] cm, [weight] kg, wearing size [size]" },
     about: { ar: "منتج تجريبي للعرض بس، السعر والصور مش نهائيين.", en: "Sample product for display only; price and photos are not final." }
   }
