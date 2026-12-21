@@ -54,7 +54,9 @@ var SHIPPING_BY_GOVERNORATE = [
   { id: "south-sinai",  ar: "جنوب سيناء",     en: "South Sinai",    fee: 130 }
 ];
 
-/* Customer sign-in (account page). Filled in once the Firebase project exists.
+/* Customer sign-in (account page): Google, or mobile number + password. New mobile accounts and
+   "forgot password" are confirmed with a code sent by SMS (Firebase Phone Auth, paid per SMS).
+   Filled in once the Firebase project exists.
    firebase: the "firebaseConfig" values from Firebase > Project settings > Your apps > Web app.
              These values are public by design (every Firebase website shows them); they are not passwords.
    sheetUrl: the /exec link of the "VOLK customers" Apps Script, so each new sign-up is added to the sheet

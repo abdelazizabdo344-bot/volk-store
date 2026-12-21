@@ -12,7 +12,11 @@
 #acct .ac-hint{margin:.3rem 0 0;font-size:.78rem;color:var(--color-mute);line-height:1.5}
 #acct .ac-err{margin:.3rem 0 0;font-size:.82rem;font-weight:600;color:var(--color-danger,#b3261e);min-height:0}
 #acct .ac-err:empty{display:none}
-#acct .ac-forgot{justify-self:start;font-size:.85rem}
+#acct .ac-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 1.5rem;font-size:.85rem}
+#acct .ac-links button:disabled{opacity:.6;cursor:default}
+#acct .ac-codelead{margin:0;line-height:1.7}
+#acct #ac-code{font-size:1.4rem;letter-spacing:.5em;text-align:center}
+#acct .ac-ok{margin-top:1rem;padding:.8rem 1.1rem;border:1px solid var(--vk-hair);font-weight:600}
 #acct .ac-off{margin-top:1.25rem;padding:.9rem 1.1rem;border:1px solid var(--vk-hair);font-size:.92rem}
 #acct button:disabled{opacity:.5;cursor:not-allowed}
 #acct .ac-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
