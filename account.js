@@ -257,15 +257,23 @@
   function mainErr(t) { var m = $("ac-msg"); if (m) m.textContent = t || ""; }
   function firstBad() { var bad = root.querySelector('[aria-invalid="true"]'); if (bad) bad.focus(); }
 
-  /* ---------- sheet: new sign-ups only, never the password ---------- */
-  function toSheet(u, method, name) {
+  /* ---------- sheet: record the customer once, never the password ----------
+     Sent on every sign-in, not only the first: the sheet script dedupes by
+     uid, so a repeat is a no-op there, while a first send that failed
+     (network hiccup, script busy) is recovered on the next sign-in
+     instead of the customer's row being lost silently. */
+  function toSheet(u, method, name, attempt) {
     if (!CFG.sheetUrl) return Promise.resolve();
     return u.getIdToken(true).then(function (tok) {
       return fetch(CFG.sheetUrl, {
         method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ type: "customer", idToken: tok, method: method, name: name || u.displayName || "", lang: ar ? "ar" : "en" })
+      }).then(function (r) { if (!r.ok) throw new Error("sheet " + r.status); });
+    }).catch(function () {
+      if (!attempt) return new Promise(function (res) {
+        setTimeout(function () { res(toSheet(u, method, name, 1)); }, 3000);
       });
-    }).catch(function () {});
+    });
   }
 
   /* ---------- Google ---------- */
@@ -275,7 +283,7 @@
     p.setCustomParameters({ prompt: "select_account" });
     busy(true);
     auth.signInWithPopup(p).then(function (r) {
-      if (r && r.additionalUserInfo && r.additionalUserInfo.isNewUser) toSheet(r.user, "google");
+      if (r && r.user) toSheet(r.user, "google");
     }).catch(function (err) {
       busy(false);
       var c = (err && err.code) || "";
@@ -301,7 +309,7 @@
       if (!r.user.phoneNumber) {
         return auth.signOut().then(function () { flow = false; busy(false); mainErr(T.e.unverified); });
       }
-      flow = false; renderUser(r.user);
+      flow = false; renderUser(r.user); toSheet(r.user, "phone");
     }).catch(function (err) { flow = false; busy(false); mainErr(errText(err)); });
   }
 
@@ -371,7 +379,7 @@
         flow = false; pending = null; stage = "form"; mode = "in";
         if (!up) notice = T.passChanged;
         renderUser(u);
-        if (up) toSheet(u, "phone", p.name);
+        toSheet(u, "phone", p.name);
       }, function (err) {
         /* the password couldn't be set: leave the person signed out */
         var undo = up ? u.delete().catch(function () { return auth.signOut(); }) : auth.signOut();
@@ -394,7 +402,7 @@
     auth = firebase.auth();
     auth.languageCode = ar ? "ar" : "en";
     auth.getRedirectResult().then(function (r) {
-      if (r && r.user && r.additionalUserInfo && r.additionalUserInfo.isNewUser) toSheet(r.user, "google");
+      if (r && r.user) toSheet(r.user, "google");
     }).catch(function (err) { if (err && err.code) mainErr(errText(err)); });
     auth.onAuthStateChanged(function (u) {
       if (flow) return;
