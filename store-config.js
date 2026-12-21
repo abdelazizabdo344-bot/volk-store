@@ -63,6 +63,13 @@ var SHIPPING_BY_GOVERNORATE = [
              (name, mobile or email, how they signed up, time). Passwords never go to the sheet.
    While apiKey is empty, the account page shows the sign-in forms switched off. */
 var VOLK_AUTH = {
-  firebase: { apiKey: "", authDomain: "", projectId: "", appId: "" },
-  sheetUrl: ""
+  firebase: {
+    apiKey: "AIzaSyBgYIBDJ4LznC9Jh266hY_c3PuhBkswHog",
+    authDomain: "volk-store.firebaseapp.com",
+    projectId: "volk-store",
+    storageBucket: "volk-store.firebasestorage.app",
+    messagingSenderId: "714619996842",
+    appId: "1:714619996842:web:0acb1b566a5a23d98e9ed3"
+  },
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwtm7HWQcLrQHqUmYlIaazZBGCswIeBo-5lwnXOwMa-emYTtP1sACnLw9WYfuxgvcoO/exec"
 };
