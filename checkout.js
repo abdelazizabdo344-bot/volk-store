@@ -27,7 +27,7 @@
     size: "المقاس", color: "اللون",
     msg: { head: "طلب جديد من موقع VOLK", no: "رقم الطلب", name: "الاسم", phone: "الموبايل", email: "الإيميل", gov: "المحافظة",
       area: "المدينة/الحي", address: "العنوان", notes: "ملاحظات", items: "المنتجات", sub: "مجموع المنتجات", ship: "الشحن",
-      total: "الإجمالي", pay: "الدفع: عند الاستلام", cur: "ج.م", free: "مجاني", pre: "طلب مسبق، الشحن يبدأ" }
+      total: "الإجمالي", pay: "الدفع: عند الاستلام", cur: "ج.م", free: "مجاني", pre: "طلب مسبق:" }
   } : {
     shop: "en-shop.html", home: "en.html",
     fail: "We couldn't record your order. Please send it to us on WhatsApp.", failWa: "Send the order on WhatsApp",
@@ -41,7 +41,7 @@
     size: "Size", color: "Colour",
     msg: { head: "New order from the VOLK website", no: "Order number", name: "Name", phone: "Mobile", email: "Email", gov: "Governorate",
       area: "City/district", address: "Address", notes: "Notes", items: "Items", sub: "Items total", ship: "Shipping",
-      total: "Total", pay: "Payment: cash on delivery", cur: "EGP", free: "free", pre: "Pre-order, ships from" }
+      total: "Total", pay: "Payment: cash on delivery", cur: "EGP", free: "free", pre: "Pre-order:" }
   };
 
   var cart = C.read();
@@ -158,7 +158,9 @@
           (i.preorder ? " | " + T.msg.pre + " " + i.preorder : "");
       }).join("\n"),
       total: o.total,
-      notes: c.notes || ""
+      notes: c.notes || "",
+      no: o.no,
+      email: c.email
     };
   }
   function postOrder(o) {

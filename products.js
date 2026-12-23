@@ -11,9 +11,9 @@
    price     today's price of one piece, EGP.
    was       the old price if this piece is on a discount, else 0. (No store-wide discounts.)
    tiers     quantity offer: [[pieces, price of each piece], ...]. Leave [] for no offer.
-   preorder  "" when the piece is ready. For a piece that is not ready yet write the
-             date shipping starts, e.g. { ar: "١ فبراير", en: "1 February" }:
-             the button becomes "Order now, ships from <date>" and the order goes through as usual.
+   preorder  "" when the piece is ready. For a piece that is not ready yet write a short note,
+             e.g. { ar: "تحضير من المصنع — التأكيد خلال ٤٨ ساعة", en: "..." }: it shows on the product page,
+             in the cart, at checkout and in the order message, and the order goes through as usual.
    colors    key, English and Arabic name, swatch colour, photos (4 or 5, same background, same crop).
    sizes     [size, available?]
    fabric    first line of the description: fabric and weight in grams.
@@ -25,7 +25,7 @@ var VOLK_PRODUCTS = [
     name: "core hoodie", ar: "هودي أساسي",
     price: 1150, was: 1350,
     tiers: [[1, 1150], [2, 1050], [3, 990]],
-    preorder: "",
+    preorder: { ar: "تحضير من المصنع — التأكيد خلال ٤٨ ساعة", en: "Made at the factory — confirmed within 48 hours" },
     colors: [
       { key: "black", en: "black", ar: "أسود", hex: "#111111", photos: ["assets/a14.webp", "assets/a15.webp"] },
       { key: "grey", en: "grey", ar: "رمادي", hex: "#7a7a7a", photos: ["assets/a14.webp", "assets/a15.webp"] }
@@ -38,7 +38,7 @@ var VOLK_PRODUCTS = [
   {
     id: "heavy-tee", cat: "tees", mood: "street",
     name: "heavy tee", ar: "تيشيرت تقيل",
-    price: 450, was: 0, tiers: [], preorder: "",
+    price: 450, was: 0, tiers: [], preorder: { ar: "تحضير من المصنع — التأكيد خلال ٤٨ ساعة", en: "Made at the factory — confirmed within 48 hours" },
     colors: [
       { key: "black", en: "black", ar: "أسود", hex: "#111111", photos: ["assets/a10.webp", "assets/a11.webp"] },
       { key: "white", en: "white", ar: "أبيض", hex: "#f2f2f2", photos: ["assets/a10.webp", "assets/a11.webp"] }
@@ -51,7 +51,7 @@ var VOLK_PRODUCTS = [
   {
     id: "boxy-tee", cat: "tees", mood: "calm",
     name: "boxy tee", ar: "تيشيرت بوكسي",
-    price: 520, was: 0, tiers: [], preorder: "",
+    price: 520, was: 0, tiers: [], preorder: { ar: "تحضير من المصنع — التأكيد خلال ٤٨ ساعة", en: "Made at the factory — confirmed within 48 hours" },
     colors: [
       { key: "black", en: "black", ar: "أسود", hex: "#111111", photos: ["assets/a12.webp", "assets/a13.webp"] }
     ],

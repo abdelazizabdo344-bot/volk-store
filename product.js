@@ -20,7 +20,7 @@
     color: "اللون", size: "المقاس", guide: "دليل المقاس", pick: "اختار المقاس الأول", soldout: "خلص",
     ladder: "كل ما تاخد أكتر، القطعة بتقل", piece: function (n) { return n === 1 ? "قطعة" : n === 2 ? "قطعتين" : fmt(n) + " قطع"; }, each: "للقطعة",
     qty: "الكمية", less: "قلل الكمية", more: "زود الكمية", add: "أضف للسلة", buy: "اشتري الآن",
-    pre: function (dt) { return "اطلب الآن — الشحن يبدأ " + dt; }, preBadge: "طلب مسبق",
+    pre: function () { return "اطلب الآن — طلب مسبق"; }, preBadge: "طلب مسبق",
     trust: ["الدفع عند الاستلام", "توصيل في " + S.days() + " أيام عمل", "استرجاع خلال " + fmt(S.ret) + " يوم"],
     desc: "الوصف", care: "تعليمات الغسيل", shipLink: "الشحن", returnsLink: "الاسترجاع والاستبدال", shipUrl: "shipping.html", returnsUrl: "returns.html",
     related: "ممكن يعجبك كمان", chooseSize: "اختار المقاس", photo: "صور المنتج",
@@ -35,7 +35,7 @@
     color: "Colour", size: "Size", guide: "Size guide", pick: "Choose a size first", soldout: "sold out",
     ladder: "The more you take, the less each piece costs", piece: function (n) { return n === 1 ? "1 piece" : n + " pieces"; }, each: "each",
     qty: "Quantity", less: "Decrease quantity", more: "Increase quantity", add: "Add to cart", buy: "Buy now",
-    pre: function (dt) { return "Order now — ships from " + dt; }, preBadge: "Pre-order",
+    pre: function () { return "Order now — pre-order"; }, preBadge: "Pre-order",
     trust: ["Cash on delivery", "Delivery in " + S.days() + " working days", S.ret + "-day returns"],
     desc: "Description", care: "Washing instructions", shipLink: "Shipping", returnsLink: "Returns & exchange", shipUrl: "en-shipping.html", returnsUrl: "en-returns.html",
     related: "You may also like", chooseSize: "Choose a size", photo: "Product photos",
@@ -76,6 +76,7 @@
     '<div class="vp-price"><span class="vp-now num">' + money(P.price) + "</span>" + (save ? '<s class="num">' + money(P.was) + '</s><span class="vp-save num">' + T.save + " " + money(save) + "</span>" : "") +
     (pre ? '<span class="vp-save vp-pre-b">' + T.preBadge + "</span>" : "") + "</div>" +
     '<p class="vp-ship num">' + T.ship(money(S.minFee()), S.days()) + "</p>" +
+    (pre ? '<p class="vp-ship vp-pre-note">' + esc(pre) + "</p>" : "") +
     (P.colors.length > 1 ? '<fieldset class="vp-f"><legend class="vk-label">' + T.color + ': <span class="vp-cname">' + esc(ar ? color.ar : color.en) + '</span></legend><div class="vp-colors" role="radiogroup">' +
       P.colors.map(function (c, i) {
         return '<button type="button" role="radio" aria-checked="' + (i ? "false" : "true") + '" data-c="' + esc(c.key) + '" aria-label="' + esc(ar ? c.ar : c.en) + '" title="' + esc(ar ? c.ar : c.en) + '"><span style="background:' + esc(c.hex) + '"></span></button>';

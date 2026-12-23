@@ -13,7 +13,7 @@
     size: "المقاس", color: "اللون", qty: "الكمية", remove: "احذف", subtotal: "المجموع",
     shipNote: "الشحن بيتحسب في الخطوة الجاية حسب محافظتك.", checkout: "كمّل الطلب", more: "كمل تسوق",
     products: "المنتجات", ship: "الشحن", total: "الإجمالي", gov: "المحافظة", govPick: "اختار محافظتك", from: "من", free: "مجاني",
-    plusShip: "+ الشحن", each: "للقطعة", pre: "طلب مسبق، الشحن يبدأ",
+    plusShip: "+ الشحن", each: "للقطعة", pre: "طلب مسبق:",
     left: function (m) { return "باقي لك " + m + " والشحن يبقى مجاني"; }, gotFree: "الشحن عندك مجاني",
     less: "قلل الكمية", plus: "زود الكمية", items: function (n) { return n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : fmt(n) + (n <= 10 ? " قطع" : " قطعة"); },
     shopUrl: "shop.html", checkoutUrl: "checkout.html"
@@ -22,7 +22,7 @@
     size: "Size", color: "Colour", qty: "Quantity", remove: "Remove", subtotal: "Subtotal",
     shipNote: "Shipping is worked out at the next step, by governorate.", checkout: "Continue to checkout", more: "Keep shopping",
     products: "Products", ship: "Shipping", total: "Total", gov: "Governorate", govPick: "Choose your governorate", from: "from", free: "Free",
-    plusShip: "+ shipping", each: "each", pre: "Pre-order, ships from",
+    plusShip: "+ shipping", each: "each", pre: "Pre-order:",
     left: function (m) { return m + " more and shipping is free"; }, gotFree: "Your shipping is free",
     less: "Decrease quantity", plus: "Increase quantity", items: function (n) { return n + (n === 1 ? " item" : " items"); },
     shopUrl: "en-shop.html", checkoutUrl: "en-checkout.html"
