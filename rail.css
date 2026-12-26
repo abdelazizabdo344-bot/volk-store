@@ -10,7 +10,7 @@ html[data-theme="dark"] .vr-sec{background:linear-gradient(180deg,#1b1714 0%,#10
 .vr-bar{position:absolute;inset-inline:0;top:14px;height:6px;border-radius:3px;z-index:3;
   background:linear-gradient(180deg,#8a6a4f 0%,#5d4634 100%);box-shadow:0 3px 6px rgb(0 0 0/.25)}
 
-.vr-track{list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1.5rem;
+.vr-track{position:relative;z-index:4;list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1.5rem;
   display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(2px,.4vw,6px);
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-user-select:none;user-select:none}
 @media (max-width:640px){.vr-track{gap:8px}}
@@ -30,10 +30,8 @@ html[data-theme="dark"] .vr-sec{background:linear-gradient(180deg,#1b1714 0%,#10
 html[data-theme="dark"] .vr-piece img{filter:drop-shadow(0 0 1px rgb(255 255 255/.35)) drop-shadow(0 16px 20px rgb(0 0 0/.5))}
 
 /* hover: the piece lifts, the others fade */
-@media (hover:hover){
-  .vr-track:has(.vr-piece:hover) .vr-piece:not(:hover){opacity:.35}
-  .vr-piece:hover{transform:translateY(-6px) scale(1.05) rotate(var(--t,0deg));z-index:5}
-}
+.vr-sec.has-now .vr-piece:not(.is-hot){opacity:.35}
+.vr-piece.is-hot{transform:translateY(-6px) scale(1.05) rotate(var(--t,0deg));z-index:5}
 .vr-piece:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 @keyframes vr-in{from{transform:translateY(-40px) rotate(-6deg);opacity:0}to{transform:rotate(var(--t,0deg));opacity:1}}
 
@@ -122,5 +120,5 @@ html:not([data-theme="dark"]) .vr-set [role="radio"]{border-color:var(--day-line
 @media (prefers-reduced-motion:reduce){
   .vr-piece,.vr-need{animation:none}
   .vr-piece,.vr-flip,.vr-layer,.vr-card,.vr-title,.vr-now{transition:none}
-  .vr-piece:hover{transform:rotate(var(--t,0deg))}
+  .vr-piece.is-hot{transform:rotate(var(--t,0deg))}
 }

@@ -64,15 +64,22 @@
   var nowBox = sec.querySelector(".vr-now"), nowN = sec.querySelector(".vr-now-n"), nowP = sec.querySelector(".vr-now-p");
 
   /* ---------- hovered piece: name and price at the bottom left ---------- */
+  var hot = null;
   function showNow(i) {
-    if (!nowBox) return;
+    if (hot) { hot.classList.remove("is-hot"); hot = null; }
     if (i < 0) { sec.classList.remove("has-now"); return; }
+    hot = track.querySelector('.vr-piece[data-i="' + i + '"]');
+    if (hot) hot.classList.add("is-hot");
+    if (!nowBox) { sec.classList.add("has-now"); return; }
     nowN.textContent = nameOf(items[i]);
     nowP.textContent = money(items[i].p.price);
     sec.classList.add("has-now");
   }
-  track.addEventListener("mouseover", function (e) { var b = e.target.closest(".vr-piece"); if (b) showNow(+b.getAttribute("data-i")); });
-  track.addEventListener("mouseleave", function () { showNow(-1); });
+  track.addEventListener("pointerover", function (e) {
+    if (e.pointerType !== "mouse") return;
+    var b = e.target.closest(".vr-piece"); showNow(b ? +b.getAttribute("data-i") : -1);
+  });
+  track.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") showNow(-1); });
   track.addEventListener("focusin", function (e) { var b = e.target.closest(".vr-piece"); if (b) showNow(+b.getAttribute("data-i")); });
   track.addEventListener("focusout", function () { showNow(-1); });
 
