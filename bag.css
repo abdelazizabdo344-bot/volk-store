@@ -4,6 +4,7 @@
 /* ---------- the bag itself ---------- */
 .vkb-bag{position:relative;width:var(--vkb-w,170px);height:calc(var(--vkb-w,170px)*1.12);transform-style:preserve-3d}
 .vkb-handle{position:absolute;top:-24%;width:24%;height:34%;border:3px solid #1a1a1a;border-bottom:0;border-radius:999px 999px 0 0;z-index:0}
+html[data-theme="dark"] .vkb-handle{border-color:#bdbdbd}
 .vkb-h1{inset-inline-start:22%}
 .vkb-h2{inset-inline-end:22%}
 .vkb-back{position:absolute;inset:0;background:#e9e6df;border:1px solid #d6d2c8;z-index:1}
