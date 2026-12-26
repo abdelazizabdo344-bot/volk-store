@@ -1,64 +1,95 @@
-/* VOLK "the rail" (home page). Works in night and day mode: colours come from --bg / --ink / --muted / --line. */
-.vr-sec{padding-block:.5rem 4rem;overflow:hidden}
-@media (min-width:640px){.vr-sec{padding-block:1rem 5rem}}
-.vr-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1.25rem}
-.vr-head h2{margin:0}
-.vr-how{max-width:22rem;font-size:.8rem;line-height:1.7;letter-spacing:.04em;color:var(--muted);text-align:end}
-html[lang="en"] .vr-how{text-transform:uppercase;letter-spacing:.12em;font-size:.7rem}
+/* VOLK "the rail" (home page): wooden rail, pieces on hangers, card over the page.
+   Night mode: html[data-theme="dark"]. Text colours come from --ink / --muted / --line / --bg. */
+.vr-sec{position:relative;overflow:hidden;padding-block:2.5rem 3rem;margin-block:1rem;
+  background:linear-gradient(180deg,#EFE9E1 0%,#F5F3EF 100%)}
+html[data-theme="dark"] .vr-sec{background:linear-gradient(180deg,#1b1714 0%,#100e0c 100%)}
+@media (min-width:640px){.vr-sec{padding-block:3.5rem 3.5rem}}
 
-/* stage + rail bar */
-.vr-stage{position:relative;padding-top:18px}
-.vr-bar{position:absolute;inset-inline:0;top:18px;height:4px;border-radius:2px;z-index:2;
-  background:linear-gradient(180deg,#f2f2f2 0%,#9a9a9a 45%,#5a5a5a 70%,#c9c9c9 100%);box-shadow:0 2px 6px rgb(0 0 0/.35)}
-html:not([data-theme="dark"]) .vr-bar{background:linear-gradient(180deg,#8d8d8d 0%,#3d3d3d 50%,#1d1d1d 75%,#777 100%);box-shadow:0 2px 5px rgb(0 0 0/.18)}
+/* ---------- the wooden rail ---------- */
+.vr-stage{position:relative;padding-top:14px}
+.vr-bar{position:absolute;inset-inline:0;top:14px;height:6px;border-radius:3px;z-index:3;
+  background:linear-gradient(180deg,#8a6a4f 0%,#5d4634 100%);box-shadow:0 3px 6px rgb(0 0 0/.25)}
 
-.vr-track{list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1rem;display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(1rem,4vw,3.5rem);
+.vr-track{list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1.5rem;
+  display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(2px,.4vw,6px);
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-user-select:none;user-select:none}
+@media (max-width:640px){.vr-track{gap:8px}}
 .vr-track::-webkit-scrollbar{display:none}
 .vr-track.is-drag{cursor:grabbing;scroll-snap-type:none}
 .vr-track.is-drag .vr-piece{pointer-events:none}
 
-.vr-item{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;width:calc(var(--s,1)*clamp(11rem,46vw,19rem))}
+.vr-item{flex:none;scroll-snap-align:center;width:calc(var(--s,1)*clamp(10.5rem,44vw,18rem))}
 .vr-piece{position:relative;display:block;width:100%;padding:0;margin:0;border:0;background:none;color:var(--ink);cursor:pointer;
-  transform-origin:50% 0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s ease;animation:vr-in .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*90ms)}
-.vr-hook{display:block;width:34%;margin:-4px auto -6%;position:relative;z-index:3;color:var(--ink);opacity:.85}
-html:not([data-theme="dark"]) .vr-hook{color:#2a2a2a}
-.vr-piece img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgb(0 0 0/.35));pointer-events:none}
-html[data-theme="dark"] .vr-piece img,html[data-theme="dark"] .vr-flip img{filter:drop-shadow(0 0 1px rgb(255 255 255/.35)) drop-shadow(0 18px 22px rgb(0 0 0/.5))}
-html:not([data-theme="dark"]) .vr-piece img{filter:drop-shadow(0 16px 18px rgb(0 0 0/.16))}
-.vr-piece:hover{animation:vr-sway 1.6s ease-in-out}
-.vr-piece:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
-.vr-item.is-down .vr-piece{transform:translateY(26px) rotate(0);opacity:.28}
-.vr-tag{margin-top:.75rem;font-size:.78rem;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:.15rem}
-.vr-tag b{color:var(--ink);font-weight:600}
+  transform-origin:50% 0;transform:rotate(var(--t,0deg));
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;animation:vr-in .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*90ms)}
+/* hanger: hook over the rail, light wood bar, 40% of the piece */
+.vr-hook{display:block;position:relative;z-index:4;width:40%;margin:-12px auto -9%;overflow:visible}
+.vr-hook-h{stroke:#9c7a58}
+.vr-hook-b{fill:#d9b98f;stroke:#b8946b}
+.vr-piece img{display:block;position:relative;z-index:2;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 14px 16px rgb(0 0 0/.16))}
+html[data-theme="dark"] .vr-piece img{filter:drop-shadow(0 0 1px rgb(255 255 255/.35)) drop-shadow(0 16px 20px rgb(0 0 0/.5))}
 
-@keyframes vr-in{from{transform:translateY(-40px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes vr-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(2.6deg)}60%{transform:rotate(-1.8deg)}85%{transform:rotate(.6deg)}}
+/* hover: the piece lifts, the others fade */
+@media (hover:hover){
+  .vr-track:has(.vr-piece:hover) .vr-piece:not(:hover){opacity:.35}
+  .vr-piece:hover{transform:translateY(-6px) scale(1.05) rotate(var(--t,0deg));z-index:5}
+}
+.vr-piece:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+@keyframes vr-in{from{transform:translateY(-40px) rotate(-6deg);opacity:0}to{transform:rotate(var(--t,0deg));opacity:1}}
 
 /* round cursor */
-.vr-dot{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;z-index:5;display:grid;place-items:center;
+.vr-dot{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;z-index:6;display:grid;place-items:center;
   background:var(--ink);color:var(--bg);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;pointer-events:none;
   opacity:0;scale:.4;transition:opacity .25s ease,scale .3s cubic-bezier(.22,1,.36,1),background-color .25s ease}
 .vr-stage.has-dot .vr-dot{opacity:1;scale:1}
 .vr-stage.has-dot .vr-dot.is-view{background:#8E1B1B;color:#fff}
 .vr-stage.has-dot .vr-track,.vr-stage.has-dot .vr-piece{cursor:none}
 
-/* the panel when a piece comes down */
-.vr-panel{margin:2rem auto 0;max-width:1440px;padding-inline:clamp(1rem,4vw,3rem)}
-.vr-panel.is-in .vr-card{animation:vr-down .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes vr-down{from{transform:translateY(-36px);opacity:0}to{transform:none;opacity:1}}
-.vr-card{display:grid;gap:1.5rem;border:1px solid var(--line);background:var(--surface);padding:1.25rem}
-@media (min-width:768px){.vr-card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;padding:2rem}}
-.vr-fig{position:relative;display:grid;place-items:center;perspective:1200px;min-height:10rem}
-.vr-flip{position:relative;width:min(72%,15rem);transition:transform .8s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d}
+/* ---------- under the rail: hint on the right, title / hovered piece on the left, short text on the right ---------- */
+.vr-hint{margin:0;text-align:right;font-size:.75rem;letter-spacing:.04em;color:var(--muted)}
+html[lang="en"] .vr-hint{text-transform:uppercase;letter-spacing:.14em;font-size:.68rem}
+.vr-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-top:1.25rem}
+html[dir="rtl"] .vr-head{flex-direction:row-reverse}
+.vr-left{position:relative;min-height:1em;text-align:left}
+.vr-title,.vr-now{font-family:var(--vk-serif),"Noto Naskh Arabic","Amiri","Times New Roman",serif;font-weight:700;line-height:1;margin:0;
+  font-size:clamp(2.6rem,8vw,6rem);letter-spacing:-.02em;transition:opacity .3s ease,transform .3s ease}
+html[lang="ar"] .vr-title,html[lang="ar"] .vr-now{font-family:"Noto Naskh Arabic","Amiri","Times New Roman",serif;letter-spacing:0;line-height:1.15}
+.vr-now{position:absolute;left:0;bottom:0;white-space:nowrap;display:flex;flex-direction:column;gap:.15em;opacity:0;transform:translateY(8px);pointer-events:none}
+html[dir="rtl"] .vr-now{direction:rtl;align-items:flex-start}
+.vr-now-n{font-size:.62em}
+.vr-now-p{font-size:.32em;font-family:var(--vk-sans);font-weight:600;letter-spacing:.02em}
+.vr-sec.has-now .vr-title{opacity:0;transform:translateY(-8px)}
+.vr-sec.has-now .vr-now{opacity:1;transform:none}
+.vr-how{margin:0;max-width:20rem;font-size:.78rem;line-height:1.7;color:var(--muted);text-align:right}
+html[lang="en"] .vr-how{text-transform:uppercase;letter-spacing:.12em;font-size:.68rem}
+
+/* ---------- the card over the page ---------- */
+html.vr-lock{overflow:hidden}
+.vr-layer{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:1.5rem;background:rgba(0,0,0,.45);
+  opacity:0;transition:opacity .25s ease}
+.vr-layer[hidden]{display:none}
+.vr-layer.is-on{opacity:1}
+.vr-card{position:relative;width:100%;max-width:960px;max-height:calc(100dvh - 3rem);overflow:auto;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);box-shadow:0 30px 80px rgb(0 0 0/.35);padding:1.25rem 1.5rem 1.75rem;
+  transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.vr-layer.is-on .vr-card{transform:none}
+.vr-card:focus{outline:none}
+.vr-top{display:flex;align-items:center;justify-content:space-between;direction:ltr;margin-bottom:1rem}
+.vr-x{display:inline-flex;align-items:center;gap:.4rem;min-height:2.5rem;padding:0 .25rem;border:0;background:none;color:var(--ink);
+  font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.vr-x svg{width:20px;height:20px}
+.vr-count{font-size:.8rem;letter-spacing:.12em;color:var(--muted)}
+.vr-body{display:grid;gap:1.5rem}
+@media (min-width:768px){.vr-body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2.5rem;align-items:center}}
+.vr-fig{display:grid;place-items:center;perspective:1200px;min-height:10rem}
+.vr-flip{position:relative;width:min(70%,16rem);transition:transform .8s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d}
 @media (min-width:768px){.vr-flip{width:min(100%,24rem)}}
 .vr-fig.is-back .vr-flip{transform:rotateY(180deg)}
-.vr-flip img{display:block;width:100%;height:auto;backface-visibility:hidden;filter:drop-shadow(0 18px 22px rgb(0 0 0/.3))}
+.vr-flip img{display:block;width:100%;height:auto;backface-visibility:hidden;filter:drop-shadow(0 18px 22px rgb(0 0 0/.25))}
 .vr-flip .vr-b{position:absolute;inset:0;transform:rotateY(180deg)}
-.vr-turn{position:absolute;bottom:0;inset-inline-start:0;min-height:2.5rem;padding-inline:1rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.8rem;font-weight:600}
 .vr-info{display:flex;flex-direction:column;gap:.75rem}
 .vr-en{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0}
-.vr-name{font-size:1.5rem;font-weight:700;margin:0}
+.vr-name{font-size:1.75rem;font-weight:700;margin:0;line-height:1.2}
 .vr-name span{font-weight:500;color:var(--muted)}
 .vr-price{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .6rem}
 .vr-price b{font-size:1.25rem}
@@ -66,6 +97,7 @@ html:not([data-theme="dark"]) .vr-piece img{filter:drop-shadow(0 16px 18px rgb(0
 .vr-price em{font-style:normal;font-size:.75rem;font-weight:600;padding:.15rem .5rem;background:#8E1B1B;color:#fff}
 .vr-fab,.vr-pre{margin:0;font-size:.85rem;color:var(--muted)}
 .vr-pre{color:var(--ink)}
+.vr-turn{align-self:flex-start;min-height:2.75rem;padding-inline:1.25rem;border:1px solid var(--ink);background:transparent;color:var(--ink);font-size:.8rem;font-weight:700}
 .vr-set{border:0;padding:0;margin:.25rem 0 0}
 .vr-set legend{font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:.5rem;letter-spacing:.04em}
 .vr-set [role="radiogroup"]{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -80,9 +112,15 @@ html:not([data-theme="dark"]) .vr-set [role="radio"]{border-color:var(--day-line
 .vr-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
 .vr-add{min-height:3.25rem;padding-inline:2rem;background:var(--ink);color:var(--bg);border:1.5px solid var(--ink);font-weight:700;font-size:.95rem;flex:1 1 12rem}
 .vr-more{font-size:.85rem;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.vr-close{align-self:flex-start;margin-top:.25rem;padding:0;border:0;background:none;color:var(--muted);font-size:.8rem;text-decoration:underline;text-underline-offset:4px}
+
+/* phones: the card takes the whole screen */
+@media (max-width:640px){
+  .vr-layer{padding:0}
+  .vr-card{max-width:none;width:100%;height:100dvh;max-height:none;border:0;padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom,0px))}
+}
 
 @media (prefers-reduced-motion:reduce){
-  .vr-piece,.vr-piece:hover,.vr-panel.is-in .vr-card,.vr-need{animation:none}
-  .vr-piece,.vr-flip{transition:none}
+  .vr-piece,.vr-need{animation:none}
+  .vr-piece,.vr-flip,.vr-layer,.vr-card,.vr-title,.vr-now{transition:none}
+  .vr-piece:hover{transform:rotate(var(--t,0deg))}
 }
