@@ -21,7 +21,7 @@ html[data-theme="dark"] .vr-sec{background:linear-gradient(180deg,#1b1714 0%,#10
 .vr-item{flex:none;scroll-snap-align:center;width:calc(var(--s,1)*clamp(10.5rem,44vw,18rem))}
 .vr-piece{position:relative;display:block;width:100%;padding:0;margin:0;border:0;background:none;color:var(--ink);cursor:pointer;
   transform-origin:50% 0;transform:rotate(var(--t,0deg));
-  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;animation:vr-in .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*90ms)}
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;animation:vr-in .9s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*90ms)}
 /* hanger: hook over the rail, light wood bar, 40% of the piece */
 .vr-hook{display:block;position:relative;z-index:4;width:40%;margin:-12px auto -9%;overflow:visible}
 .vr-hook-h{stroke:#9c7a58}
