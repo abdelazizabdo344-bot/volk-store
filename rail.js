@@ -44,7 +44,7 @@
       items.map(function (it, i) {
         var name = pick(it.p.ar ? { ar: it.p.ar, en: it.p.name } : it.p.name) + (it.c ? " " + pick({ ar: it.c.ar, en: it.c.en }) : "");
         return '<li class="vr-item" style="--s:' + (+it.r.size || 1) + ';--i:' + i + '">' +
-          '<button type="button" class="vr-piece" data-i="' + i + '" aria-label="' + esc(name + "، " + money(it.p.price)) + '" aria-expanded="false" aria-controls="vr-panel">' +
+          '<button type="button" class="vr-piece" data-i="' + i + '" aria-label="' + esc(name + (ar ? "، " : ", ") + money(it.p.price)) + '" aria-expanded="false" aria-controls="vr-panel">' +
             hook + '<img src="' + esc(it.r.img) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
           '</button>' +
           '<span class="vr-tag" aria-hidden="true">' + esc(name) + '<b>' + money(it.p.price) + '</b></span>' +

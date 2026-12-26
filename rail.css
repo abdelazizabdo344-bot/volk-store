@@ -1,6 +1,6 @@
 /* VOLK "the rail" (home page). Works in night and day mode: colours come from --bg / --ink / --muted / --line. */
-.vr-sec{padding-block:2rem 4rem;overflow:hidden}
-@media (min-width:640px){.vr-sec{padding-block:3rem 5rem}}
+.vr-sec{padding-block:.5rem 4rem;overflow:hidden}
+@media (min-width:640px){.vr-sec{padding-block:1rem 5rem}}
 .vr-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1.25rem}
 .vr-head h2{margin:0}
 .vr-how{max-width:22rem;font-size:.8rem;line-height:1.7;letter-spacing:.04em;color:var(--muted);text-align:end}
@@ -24,6 +24,7 @@ html:not([data-theme="dark"]) .vr-bar{background:linear-gradient(180deg,#8d8d8d 
 .vr-hook{display:block;width:34%;margin:-4px auto -6%;position:relative;z-index:3;color:var(--ink);opacity:.85}
 html:not([data-theme="dark"]) .vr-hook{color:#2a2a2a}
 .vr-piece img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgb(0 0 0/.35));pointer-events:none}
+html[data-theme="dark"] .vr-piece img,html[data-theme="dark"] .vr-flip img{filter:drop-shadow(0 0 1px rgb(255 255 255/.35)) drop-shadow(0 18px 22px rgb(0 0 0/.5))}
 html:not([data-theme="dark"]) .vr-piece img{filter:drop-shadow(0 16px 18px rgb(0 0 0/.16))}
 .vr-piece:hover{animation:vr-sway 1.6s ease-in-out}
 .vr-piece:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
