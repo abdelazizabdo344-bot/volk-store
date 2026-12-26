@@ -241,6 +241,7 @@
         try { localStorage.setItem("volk_last_order", JSON.stringify(o)); } catch (err) {}
         C.clear();
         showDone(o);
+        if (window.showBag) window.showBag({ order: o });
       } else {
         sending = false;
         send.disabled = false;

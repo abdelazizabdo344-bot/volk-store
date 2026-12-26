@@ -55,6 +55,7 @@
   }
   function add(item, qty) {
     var c = read(), n = Math.max(1, Math.floor(qty || 1));
+    if (window.showBag) window.showBag(item);
     setTimeout(bump, 0);
     for (var k = 0; k < c.length; k++) {
       if (same(c[k], item)) { c[k].qty = Math.min(MAX, c[k].qty + n); write(c); return; }

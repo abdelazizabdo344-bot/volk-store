@@ -1,0 +1,66 @@
+/* VOLK paper bag: shows when a piece is added to the cart, and stays on the order confirmation.
+   Plain CSS, no libraries. The bag stays white paper in day and night mode. */
+
+/* ---------- the bag itself ---------- */
+.vkb-bag{position:relative;width:var(--vkb-w,170px);height:calc(var(--vkb-w,170px)*1.12);transform-style:preserve-3d}
+.vkb-handle{position:absolute;top:-34%;width:26%;height:46%;border:3px solid #1a1a1a;border-bottom:0;border-radius:999px 999px 0 0;z-index:0}
+.vkb-h1{inset-inline-start:22%}
+.vkb-h2{inset-inline-end:22%}
+.vkb-back{position:absolute;inset:0;background:#e9e6df;border:1px solid #d6d2c8;z-index:1}
+.vkb-item{position:absolute;left:50%;top:6%;width:44%;aspect-ratio:3/4;margin-left:-22%;object-fit:cover;z-index:2;opacity:0;
+  box-shadow:0 6px 14px rgb(0 0 0/.25);transform:translateY(-190%) rotate(-6deg)}
+.vkb-front{position:absolute;inset:9% 0 0 0;background:linear-gradient(160deg,#ffffff 0%,#f7f6f2 55%,#ecebe6 100%);border:1px solid #d9d6ce;
+  z-index:3;display:grid;place-items:center;box-shadow:0 10px 24px rgb(0 0 0/.18)}
+.vkb-front::before{content:"";position:absolute;inset:0 auto 0 0;width:9%;background:linear-gradient(90deg,rgb(0 0 0/.06),transparent)}
+.vkb-front::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(180deg,rgb(0 0 0/.07),transparent)}
+.vkb-logo{width:42%;height:auto;opacity:.92}
+.vkb-word{font-weight:700;letter-spacing:.32em;font-size:.95rem;color:#111;padding-inline-start:.32em}
+.vkb-ground{width:calc(var(--vkb-w,170px)*1.15);height:18px;margin:10px auto 0;border-radius:50%;
+  background:radial-gradient(closest-side,rgb(0 0 0/.35),rgb(0 0 0/0))}
+.vkb-check{position:absolute;z-index:4;top:-10px;inset-inline-end:-12px;width:38px;height:38px;border-radius:50%;background:#111;color:#fff;
+  display:grid;place-items:center;box-shadow:0 4px 10px rgb(0 0 0/.25)}
+.vkb-check svg{width:20px;height:20px}
+
+/* ---------- add to cart: dim layer + bag that rises, piece drops in ---------- */
+.vkb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;
+  background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s ease}
+.vkb[hidden]{display:none}
+.vkb .vkb-stage{opacity:0;transform:translateY(60px) scale(.9);transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .35s ease;perspective:900px}
+.vkb .vkb-bag{transform:rotateX(6deg) rotateY(-14deg)}
+.vkb.is-on{opacity:1}
+.vkb.is-on .vkb-stage{opacity:1;transform:none}
+.vkb.is-drop .vkb-item{animation:vkb-drop .4s cubic-bezier(.55,0,.75,.4) forwards}
+.vkb.is-pulse .vkb-bag{animation:vkb-pulse .15s ease-out}
+.vkb.is-out{opacity:0}
+.vkb.is-out .vkb-stage{opacity:0;transform:scale(.9);transition-duration:.2s}
+@keyframes vkb-drop{
+  0%{opacity:1;transform:translateY(-190%) rotate(-6deg)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translateY(40%) rotate(0) scale(.85)}
+}
+@keyframes vkb-pulse{0%{transform:rotateX(6deg) rotateY(-14deg) scale(1)}50%{transform:rotateX(6deg) rotateY(-14deg) scale(1.06)}100%{transform:rotateX(6deg) rotateY(-14deg) scale(1)}}
+html.vkb-hold .vkc-badge.is-bump{animation:none}
+.vkc-badge.vkb-bump{animation:vkb-badge .45s cubic-bezier(.22,1,.36,1)}
+@keyframes vkb-badge{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (max-width:640px){.vkb{--vkb-w:140px}}
+
+/* ---------- order confirmation: the bag stays, with a tick and the order facts ---------- */
+.vkb-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem;margin:2.5rem 0 2rem;padding:2rem 1rem 1.75rem;
+  border:1px solid var(--line,#d9d8d3)}
+.vkb-done .vkb-stage{margin-top:2.25rem;perspective:900px}
+.vkb-done .vkb-bag{--vkb-w:150px;transform:rotateX(6deg) rotateY(-14deg);animation:vkb-rise .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes vkb-rise{from{transform:translateY(60px) rotateX(6deg) rotateY(-14deg) scale(.9);opacity:0}to{transform:rotateX(6deg) rotateY(-14deg);opacity:1}}
+.vkb-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1.5rem;width:100%;max-width:28rem;margin:.5rem 0 0}
+.vkb-facts div{display:flex;flex-direction:column;gap:.2rem}
+.vkb-facts dt{font-size:.75rem;color:var(--muted,#6b6b66)}
+.vkb-facts dd{margin:0;font-weight:700}
+.vkb-facts .vkb-wide{grid-column:1/-1}
+.vkb-no{font-size:1.15rem;letter-spacing:.04em}
+.vkb-done .btn{margin-top:.5rem;min-width:12rem}
+
+@media (prefers-reduced-motion:reduce){
+  .vkb,.vkb .vkb-stage{transition:none}
+  .vkb .vkb-stage,.vkb.is-on .vkb-stage{transform:none}
+  .vkb .vkb-item,.vkb.is-drop .vkb-item{animation:none;opacity:0}
+  .vkb.is-pulse .vkb-bag,.vkb-done .vkb-bag,.vkc-badge.vkb-bump{animation:none}
+}
