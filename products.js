@@ -90,3 +90,17 @@ var VOLK_SIZE_GUIDE = {
     ["S", 55, 65], ["M", 65, 75], ["L", 75, 85], ["XL", 85, 95]
   ]
 };
+
+/* "The rail" on the home page: pieces hanging on a rail. Tap one and it comes down with its price and sizes.
+   product   the id of a product above (its price, sizes and colours come from there).
+   color     the colour key this photo shows, or "" if the photo's colour isn't one of the product's colours
+             (then the customer picks the colour in the panel).
+   img       the piece alone on a see-through background (PNG/WebP cut-out), front view.
+   back      the same piece from the back, if there is one; then a button lets the customer turn it around.
+   size      how big it hangs compared with the others (1 = a hoodie, a tee is about .8).
+   Add, remove or reorder lines here and the rail follows. */
+var VOLK_RAIL = [
+  { product: "core-hoodie", color: "", img: "assets/rail-hoodie-white.webp", back: "", size: 1 },
+  { product: "heavy-tee", color: "white", img: "assets/rail-tee-white.webp", back: "", size: .82 },
+  { product: "heavy-tee", color: "black", img: "assets/rail-tee-black.webp", back: "", size: .82 }
+];
