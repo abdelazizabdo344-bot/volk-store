@@ -1,6 +1,6 @@
 /* VOLK "the rail" (home page). Works in night and day mode: colours come from --bg / --ink / --muted / --line. */
-.vr-sec{padding-block:5rem 4rem;overflow:hidden}
-@media (min-width:640px){.vr-sec{padding-block:7rem 5rem}}
+.vr-sec{padding-block:2rem 4rem;overflow:hidden}
+@media (min-width:640px){.vr-sec{padding-block:3rem 5rem}}
 .vr-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1.25rem}
 .vr-head h2{margin:0}
 .vr-how{max-width:22rem;font-size:.8rem;line-height:1.7;letter-spacing:.04em;color:var(--muted);text-align:end}
@@ -12,7 +12,7 @@ html[lang="en"] .vr-how{text-transform:uppercase;letter-spacing:.12em;font-size:
   background:linear-gradient(180deg,#f2f2f2 0%,#9a9a9a 45%,#5a5a5a 70%,#c9c9c9 100%);box-shadow:0 2px 6px rgb(0 0 0/.35)}
 html:not([data-theme="dark"]) .vr-bar{background:linear-gradient(180deg,#8d8d8d 0%,#3d3d3d 50%,#1d1d1d 75%,#777 100%);box-shadow:0 2px 5px rgb(0 0 0/.18)}
 
-.vr-track{list-style:none;margin:0;padding:0 max(1rem,calc((100vw - 80rem)/2 + 1rem)) 1rem;display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(1rem,4vw,3.5rem);
+.vr-track{list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1rem;display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(1rem,4vw,3.5rem);
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .vr-track::-webkit-scrollbar{display:none}
 .vr-track.is-drag{cursor:grabbing;scroll-snap-type:none}
@@ -43,7 +43,7 @@ html:not([data-theme="dark"]) .vr-piece img{filter:drop-shadow(0 16px 18px rgb(0
 .vr-stage.has-dot .vr-track,.vr-stage.has-dot .vr-piece{cursor:none}
 
 /* the panel when a piece comes down */
-.vr-panel{margin-top:2rem}
+.vr-panel{margin:2rem auto 0;max-width:1440px;padding-inline:clamp(1rem,4vw,3rem)}
 .vr-panel.is-in .vr-card{animation:vr-down .6s cubic-bezier(.22,1,.36,1) both}
 @keyframes vr-down{from{transform:translateY(-36px);opacity:0}to{transform:none;opacity:1}}
 .vr-card{display:grid;gap:1.5rem;border:1px solid var(--line);background:var(--surface);padding:1.25rem}
