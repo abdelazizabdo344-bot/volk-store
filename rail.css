@@ -6,9 +6,18 @@ html[data-theme="dark"] .vr-sec{background:linear-gradient(180deg,#1b1714 0%,#10
 @media (min-width:640px){.vr-sec{padding-block:3.5rem 3.5rem}}
 
 /* ---------- the wooden rail ---------- */
-.vr-stage{position:relative;padding-top:14px}
-.vr-bar{position:absolute;inset-inline:0;top:14px;height:6px;border-radius:3px;z-index:3;
-  background:linear-gradient(180deg,#8a6a4f 0%,#5d4634 100%);box-shadow:0 3px 6px rgb(0 0 0/.25)}
+.vr-stage{position:relative;padding-top:14px;perspective:1400px;perspective-origin:50% 20%}
+/* 3D: rail and pieces turn together (angle set by rail.js, 0 at rest and on touch screens) */
+.vr-3d{position:relative;transform:rotateY(var(--vr-ry,0deg));transform-origin:50% 0;will-change:transform}
+/* round wooden rod: light from above, shade underneath */
+.vr-bar{position:absolute;inset-inline:-48px;top:0;height:6px;border-radius:3px;z-index:3;
+  background:linear-gradient(180deg,#c9a882 0%,#8a6a4f 28%,#6f5440 60%,#5d4634 82%,#3f2f23 100%);
+  box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 3px 6px rgb(0 0 0/.25)}
+/* soft shadow the rail throws on the wall behind it */
+.vr-floor{position:absolute;inset-inline:4%;top:26px;height:22px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%,rgb(0 0 0/.18) 0%,rgb(0 0 0/.07) 45%,transparent 72%);filter:blur(6px)}
+html[data-theme="dark"] .vr-floor{background:radial-gradient(ellipse at 50% 30%,rgb(0 0 0/.55) 0%,rgb(0 0 0/.2) 45%,transparent 72%)}
+@media (hover:none),(max-width:640px){.vr-floor{opacity:.55}}
 
 .vr-track{position:relative;z-index:4;list-style:none;margin:0;padding:0 max(clamp(1rem,4vw,3rem),calc((100vw - 1440px)/2 + 3rem)) 1.5rem;
   display:flex;align-items:flex-start;justify-content:safe center;gap:clamp(2px,.4vw,6px);
@@ -121,4 +130,5 @@ html:not([data-theme="dark"]) .vr-set [role="radio"]{border-color:var(--day-line
   .vr-piece,.vr-need{animation:none}
   .vr-piece,.vr-flip,.vr-layer,.vr-card,.vr-title,.vr-now{transition:none}
   .vr-piece.is-hot{transform:rotate(var(--t,0deg))}
+  .vr-3d{transform:none;will-change:auto}
 }

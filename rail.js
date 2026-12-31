@@ -46,6 +46,8 @@
     '<path class="vr-hook-b" d="M50 19 5 41.5c-2.6 1.3-1.7 3.5 1 3.5h88c2.7 0 3.6-2.2 1-3.5Z" stroke-width="2.6" stroke-linejoin="round"/></svg>';
   box.innerHTML =
     '<div class="vr-stage">' +
+      '<div class="vr-floor" aria-hidden="true"></div>' +
+      '<div class="vr-3d">' +
       '<div class="vr-bar" aria-hidden="true"></div>' +
       '<ul class="vr-track" aria-label="' + T.rail + '">' +
       items.map(function (it, i) {
@@ -56,6 +58,7 @@
           "</button></li>";
       }).join("") +
       "</ul>" +
+      "</div>" +
       '<span class="vr-dot" aria-hidden="true">' + T.drag + "</span>" +
     "</div>";
 
@@ -112,6 +115,26 @@
     });
     stage.addEventListener("pointerenter", function () { stage.classList.add("has-dot"); });
     stage.addEventListener("pointerleave", function () { stage.classList.remove("has-dot"); });
+  }
+
+  /* ---------- 3D: the rail and its pieces turn a few degrees with the mouse (mouse only, not with reduced motion) ---------- */
+  var deep = box.querySelector(".vr-3d");
+  if (deep && !still && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var MAX = 3, aim = 0, now = 0, tick = 0;
+    var step = function () {
+      now += (aim - now) * 0.12;                     /* ease toward the target angle, so it never shakes */
+      if (Math.abs(aim - now) < 0.01) now = aim;
+      deep.style.setProperty("--vr-ry", now.toFixed(3) + "deg");
+      tick = now === aim ? 0 : requestAnimationFrame(step);
+    };
+    var go = function (a) { aim = a; if (!tick) tick = requestAnimationFrame(step); };
+    stage.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width * 2 - 1;  /* -1 at the left edge, +1 at the right */
+      go(Math.max(-1, Math.min(1, x)) * MAX);
+    });
+    stage.addEventListener("pointerleave", function () { go(0); });
   }
 
   /* ---------- the card over the page ---------- */
